@@ -405,8 +405,8 @@ const isFilled=(v,q)=>{
  return true;
 };
 
-let rows=[],view="form",step=0,ans={},done=null,draftAsk=null,readOnlyRec=null,unlocked=false,pw="",flushing=false,busy=false,demo=false,dashTab="pacs";
-let fBlk="सभी",fGrd="सभी",fQ="",fBranch="सभी",fOff="सभी",fBrQ="",fOffQ="";
+let rows=[],view="form",step=0,ans={},done=null,draftAsk=null,readOnlyRec=null,unlocked=false,pw="",flushing=false,busy=false,demo=false,dashTab="hi";
+let fBlk="सभी",fGrd="सभी",fQ="",fBranch="सभी",fOff="सभी",fBrQ="",fOffQ="",fPenSt="सभी",fPenQ="";
 let loggedUser=ls.get("d60_logged_user",null),customOfficers=ls.get("d60_custom_officers",[]),serverOfficers=null;
 const allOfficers=()=>{const base=Array.isArray(serverOfficers)&&serverOfficers.length?serverOfficers:DEFAULT_OFFICERS;const mp=new Map();base.forEach(o=>mp.set(o.name,o));customOfficers.forEach(o=>{if(!mp.has(o.name))mp.set(o.name,o)});return [...mp.values()]};
 const MASTER_PW="ncd#2026";
@@ -1024,22 +1024,28 @@ function renderDash(){
   $("#gf").onclick=()=>setView("form");
   $("#pgo").onclick=async()=>{pw=$("#pw").value;if(!pw)return;
    if(pw==="ncd#2026"&&!API_OK){unlocked=true;demo=true;ss.set("d60_unl","1");renderDash();return}
-   if(API_OK){try{const j=await api("list",{pw});rows=j.rows||[];unlocked=true;ss.set("d60_unl","1");renderDash();return}catch(e){}}
+   if(API_OK){try{const j=await api("list",{pw});rows=j.rows||[];unlocked=true;ss.set("d60_unl","1");try{const oj=await api("get_officers",{});if(oj&&oj.officers)serverOfficers=oj.officers}catch{};renderDash();return}catch(e){}}
    if(pw==="ncd#2026"){unlocked=true;ss.set("d60_unl","1");renderDash()}else $("#pwe").textContent="गलत पासवर्ड"
   };return}
 
  const src=active(),subSet=new Set(src.map(r=>skey(r.samiti,r.branch)));
  const filt=getFilteredRows();
-
  const cntG=g=>src.filter(r=>(r.grade||"").startsWith(g)).length;
+ const gA=cntG("A"),gB=cntG("B"),gC=cntG("C"),gD=cntG("D");
+ const pct=n=>src.length?Math.round(n*100/src.length):0;
+ const totPct=Math.min(100,Math.round(src.length*100/PACS_MASTER.length));
+ let fullCnt=0,lowCnt=0;src.forEach(r=>{if(completeness(r).pct>=80)fullCnt++;else lowCnt++});
+ const todayCnt=src.filter(r=>new Date(r.ts||0).toDateString()===new Date().toDateString()).length;
+
  const cards=filt.map(r=>{
   const c=completeness(r),ok=c.pct>=80;
-  return `<div class="scard" style="border-left:5px solid ${ok?"#16a34a":"#dc2626"};padding:12px 14px;border-radius:12px;background:var(--sf);border:1px solid var(--bd);margin-bottom:10px;cursor:pointer" data-open="${esc(r.ref)}">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-    <div><b style="font-size:15px">${esc(r.samiti)}</b> <span class="b">${esc(r.branch||"-")}</span> <span class="b">${esc(r.block||"-")}</span></div>
-    <span class="b ${ok?"ok":"wa"}">${ok?"✓ पूर्ण":"⚠ अधूरी"} (${c.pct}%)</span>
+  return `<div class="pcard ${ok?"is-full":"is-low"}" style="cursor:pointer" data-open="${esc(r.ref)}">
+   <div class="row sp" style="align-items:flex-start;gap:8px">
+    <div style="min-width:0;flex:1"><b style="font-size:14.5px;color:var(--tx)">${esc(r.samiti)}</b><div class="mu" style="font-size:12px;margin-top:2px">🏢 ${esc(r.branch||"-")} · 📍 ${esc(r.block||"-")}</div></div>
+    <span class="pill" style="background:${ok?"#059669":"#dc2626"}">${ok?"✓ पूर्ण":"⚠ अधूरी"} (${c.pct}%)</span>
    </div>
-   <div style="font-size:12px;color:var(--mu);margin-top:5px">अधिकारी: <b>${esc(r.officer)}</b> · ग्रेड: <b>${esc(r.grade||"-")}</b> · ${r.gps?"📍 GPS ✓":"GPS ✕"} · ${r.np?"📷 "+r.np:"📷 0"}</div>
+   <div style="font-size:12px;color:var(--mu)">👤 ${esc((r.officer||"-").split(",")[0])} · ग्रेड: <b>${esc((r.grade||"-").split(" ")[0])}</b></div>
+   <div class="ckrow"><span class="ckp ${r.gps?"y":"n"}">${r.gps?"📍 GPS ✓":"GPS ✕"}</span><span class="ckp ${r.np?"y":"n"}">📷 फोटो: ${r.np||0}</span><span class="ckp y">${esc(r.ref)}</span></div>
   </div>`;
  }).join("");
 
@@ -1048,31 +1054,74 @@ function renderDash(){
   const tot=PACS_MASTER.filter(p=>p.br===b).length;
   const brRows=src.filter(r=>r.branch===b);
   const dn=PACS_MASTER.filter(p=>p.br===b&&subSet.has(skey(p.n,p.br))).length;
-  const pct=tot?Math.round(dn*100/tot):0;
-  const gA=brRows.filter(r=>(r.grade||"").startsWith("A")).length,gB=brRows.filter(r=>(r.grade||"").startsWith("B")).length,gC=brRows.filter(r=>(r.grade||"").startsWith("C")).length,gD=brRows.filter(r=>(r.grade||"").startsWith("D")).length;
+  const bp=tot?Math.round(dn*100/tot):0;
+  const bA=brRows.filter(r=>(r.grade||"").startsWith("A")).length,bB=brRows.filter(r=>(r.grade||"").startsWith("B")).length,bC=brRows.filter(r=>(r.grade||"").startsWith("C")).length,bD=brRows.filter(r=>(r.grade||"").startsWith("D")).length;
   return `<div class="bcard" data-pick-br="${esc(b)}">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="font-size:15px;color:#312e81">🏢 ${esc(b)}</b><span class="b ${pct===100?"ok":"wa"}">${dn} / ${tot} (${pct}%)</span></div>
-   <div style="height:8px;background:var(--sf2);border-radius:99px;overflow:hidden;margin:9px 0"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#4f46e5,#0891b2)"></div></div>
-   <div style="font-size:11.5px;color:var(--mu);display:flex;gap:8px;flex-wrap:wrap"><span>शेष: <b>${tot-dn}</b></span><span style="color:#16a34a">A:${gA}</span><span style="color:#2563eb">B:${gB}</span><span style="color:#d97706">C:${gC}</span><span style="color:#dc2626">D:${gD}</span></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="font-size:15px;color:#312e81">🏢 ${esc(b)}</b><span class="pill" style="background:${bp===100?"#059669":"#4f46e5"}">${dn} / ${tot} (${bp}%)</span></div>
+   <div style="height:8px;background:var(--sf2);border-radius:99px;overflow:hidden;margin:9px 0"><div style="width:${bp}%;height:100%;background:linear-gradient(90deg,#4f46e5,#0891b2)"></div></div>
+   <div style="font-size:11.5px;color:var(--mu);display:flex;gap:8px;flex-wrap:wrap"><span>शेष: <b>${tot-dn}</b></span><span style="color:#059669">A:${bA}</span><span style="color:#2563eb">B:${bB}</span><span style="color:#d97706">C:${bC}</span><span style="color:#dc2626">D:${bD}</span></div>
   </div>`;
  }).join("");
 
  const offList=allOfficers().filter(o=>!fOffQ||`${o.name} ${o.mobile}`.toLowerCase().includes(fOffQ.toLowerCase()));
  const offCards=offList.map(o=>{
   const oRows=src.filter(r=>norm(r.officer)===norm(o.name));
-  const gA=oRows.filter(r=>(r.grade||"").startsWith("A")).length,gB=oRows.filter(r=>(r.grade||"").startsWith("B")).length,gC=oRows.filter(r=>(r.grade||"").startsWith("C")).length,gD=oRows.filter(r=>(r.grade||"").startsWith("D")).length;
+  const oA=oRows.filter(r=>(r.grade||"").startsWith("A")).length,oB=oRows.filter(r=>(r.grade||"").startsWith("B")).length,oC=oRows.filter(r=>(r.grade||"").startsWith("C")).length,oD=oRows.filter(r=>(r.grade||"").startsWith("D")).length;
   return `<div class="ocard" data-pick-off="${esc(o.name)}">
-   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px"><b style="font-size:13.5px;color:#0e7490;line-height:1.35">👨‍💼 ${esc(o.name)}</b><span class="b ${oRows.length?"ok":""}">${oRows.length} PACS</span></div>
+   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px"><b style="font-size:13.5px;color:#0e7490;line-height:1.35">👨‍💼 ${esc(o.name)}</b><span class="pill" style="background:${oRows.length?"#0891b2":"#64748b"}">${oRows.length} PACS</span></div>
    <div style="font-size:11.5px;color:var(--mu);margin-top:4px">📞 ${esc(o.mobile||"-")}</div>
-   <div style="font-size:11.5px;margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><span style="color:#16a34a">A:${gA}</span><span style="color:#2563eb">B:${gB}</span><span style="color:#d97706">C:${gC}</span><span style="color:#dc2626">D:${gD}</span></div>
+   <div style="font-size:11.5px;margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><span style="color:#059669">A:${oA}</span><span style="color:#2563eb">B:${oB}</span><span style="color:#d97706">C:${oC}</span><span style="color:#dc2626">D:${oD}</span></div>
   </div>`;
  }).join("");
 
  let tabBody="";
- if(dashTab==="branch"){
-  tabBody=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap"><h3 style="margin:0;font-size:15px">🏢 शाखा-वार कार्ड (${brList.length} / ${BRANCHES.length})</h3><input id="flt_br_q" value="${esc(fBrQ)}" placeholder="🔍 शाखा खोजें (जैसे: अभनपुर, भैंसा)…" style="max-width:280px"></div><div class="c-grid">${brCards||'<p class="mu">कोई शाखा नहीं मिली।</p>'}</div></div>`;
+ if(dashTab==="hi"){
+  const hMeta=[["A","उत्तम (Good)","#059669",gA],["B","संतोषजनक (Normal)","#2563eb",gB],["C","गंभीर (Gambhir)","#d97706",gC],["D","अतिगंभीर (Atigambhir)","#dc2626",gD]];
+  const brBars=BRANCHES.map(b=>{const tot=PACS_MASTER.filter(p=>p.br===b).length,dn=PACS_MASTER.filter(p=>p.br===b&&subSet.has(skey(p.n,p.br))).length,bp=tot?Math.round(dn*100/tot):0;return `<div class="br" data-pick-br="${esc(b)}"><span>${esc(b)}</span><div class="tr"><div style="width:${bp}%;background:linear-gradient(90deg,#4f46e5,#0891b2)"></div></div><b>${dn}/${tot}</b></div>`}).join("");
+  const topOff=allOfficers().map(o=>[o.name,src.filter(r=>norm(r.officer)===norm(o.name)).length]).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const mxOff=Math.max(1,...topOff.map(x=>x[1]));
+  const offBars=topOff.map(([nm,cn])=>`<div class="br" data-pick-off="${esc(nm)}"><span title="${esc(nm)}">${esc(nm.split(",")[0])}</span><div class="tr"><div style="width:${cn*100/mxOff}%;background:#0891b2"></div></div><b>${cn}</b></div>`).join("");
+  tabBody=`<div class="card" style="margin-bottom:14px">
+   <div class="row sp" style="margin-bottom:10px"><h3 style="margin:0">🚦 PACS स्थिति मैट्रिक्स (Good / Normal / गंभीर / अतिगंभीर)</h3><span class="mu" style="font-size:12px">कार्ड पर क्लिक कर सूची देखें</span></div>
+   <div class="hgrid">${hMeta.map(([k,l,c,n])=>`<div class="hcard" style="--hc:${c}" data-hjump="${k}"><b style="color:${c}">${n} <small>(${pct(n)}%)</small></b><span>ग्रेड ${k} · ${l}</span><small>क्लिक कर PACS देखें →</small></div>`).join("")}</div>
+   <div class="segbar">${hMeta.map(([k,l,c,n])=>{const w=src.length?(n*100/src.length):0;return w?`<div style="width:${w}%;background:${c}" title="${l}: ${n}" data-hjump="${k}"></div>`:""}).join("")}</div>
+   <div class="row sp" style="font-size:12px;margin-top:8px"><span><b style="color:#059669">🟢 पूर्ण एंट्री (Green):</b> ${fullCnt} PACS</span><span><b style="color:#dc2626">🔴 अधूरी एंट्री (Red):</b> ${lowCnt} PACS</span></div>
+  </div>
+  <div class="g2"><div class="card"><h3>🏢 14 शाखाओं की प्रगति (क्लिक करें)</h3>${brBars}</div><div class="card"><h3>👨‍💼 शीर्ष निरीक्षणकर्ता (क्लिक करें)</h3>${offBars}</div></div>`;
+ }else if(dashTab==="branch"){
+  tabBody=`<div class="card"><div class="row sp" style="margin-bottom:12px"><h3 style="margin:0">🏢 शाखा-वार कार्ड (${brList.length} / ${BRANCHES.length})</h3><input id="flt_br_q" value="${esc(fBrQ)}" placeholder="🔍 शाखा खोजें (जैसे: अभनपुर, भैंसा)…" style="max-width:280px"></div><div class="c-grid">${brCards||'<p class="mu">कोई शाखा नहीं मिली।</p>'}</div></div>`;
  }else if(dashTab==="officer"){
-  tabBody=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap"><h3 style="margin:0;font-size:15px">👨‍💼 निरीक्षणकर्ता-वार कार्ड (${offList.length})</h3><input id="flt_off_q" value="${esc(fOffQ)}" placeholder="🔍 अधिकारी का नाम या मोबाइल खोजें…" style="max-width:290px"></div><div class="c-grid">${offCards||'<p class="mu">कोई अधिकारी नहीं मिला।</p>'}</div></div>`;
+  tabBody=`<div class="card"><div class="row sp" style="margin-bottom:12px"><h3 style="margin:0">👨‍💼 निरीक्षणकर्ता-वार कार्ड (${offList.length})</h3><input id="flt_off_q" value="${esc(fOffQ)}" placeholder="🔍 अधिकारी का नाम या मोबाइल खोजें…" style="max-width:290px"></div><div class="c-grid">${offCards||'<p class="mu">कोई अधिकारी नहीं मिला।</p>'}</div></div>`;
+ }else if(dashTab==="pending"){
+  const penRows=PACS_MASTER.filter(p=>{
+   const isDn=subSet.has(skey(p.n,p.br));
+   if(fBranch!=="सभी"&&p.br!==fBranch)return false;
+   if(fPenSt==="बाकी"&&isDn)return false;
+   if(fPenSt==="जमा"&&!isDn)return false;
+   if(fPenQ&&!`${p.n} ${p.br} ${p.b} ${p.reg}`.toLowerCase().includes(fPenQ.toLowerCase()))return false;
+   return true;
+  });
+  const penTrs=penRows.map((p,i)=>{const isDn=subSet.has(skey(p.n,p.br));return `<tr><td>${p.sr||i+1}</td><td><b>${esc(p.n)}</b></td><td>${esc(p.br)}</td><td>${esc(p.b||"-")}</td><td>${esc(p.reg||"-")}</td><td>${esc(p.mob||"-")}</td><td><span class="pill" style="background:${isDn?"#059669":"#d97706"}">${isDn?"✓ जमा":"⏳ बाकी"}</span></td></tr>`}).join("");
+  tabBody=`<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">
+   <select id="pen_br" style="max-width:190px"><option value="सभी">सभी शाखाएँ (14)</option>${BRANCHES.map(b=>`<option${fBranch===b?" selected":""}>${esc(b)}</option>`).join("")}</select>
+   <select id="pen_st" style="max-width:160px">${["सभी","बाकी","जमा"].map(s=>`<option${fPenSt===s?" selected":""}>${s}</option>`).join("")}</select>
+   <input id="pen_q" value="${esc(fPenQ)}" placeholder="🔍 PACS / पंजीयन / ब्लॉक खोजें…" style="max-width:250px">
+  </div><h3 style="margin-bottom:10px">📁 149 PACS स्थिति तालिका (${penRows.length})</h3><div class="tw"><table><thead><tr><th>क्र.</th><th>PACS नाम</th><th>शाखा</th><th>ब्लॉक</th><th>पंजीयन क्र.</th><th>मोबाइल</th><th>स्थिति</th></tr></thead><tbody>${penTrs}</tbody></table></div></div>`;
+ }else if(dashTab==="officers"){
+  const offTrs=allOfficers().map((o,i)=>{
+   const cnt=src.filter(r=>norm(r.officer)===norm(o.name)).length;
+   return `<tr><td>${i+1}</td><td><b>${esc(o.name)}</b></td><td>${esc(o.mobile||"-")}</td><td><span class="pill" style="background:#4f46e5;font-family:monospace;letter-spacing:1px">${esc(o.pin||"-")}</span></td><td><b>${cnt}</b></td><td><button type="button" class="btn g sm" data-copy-pin="${esc(o.pin||"")}" data-copy-nm="${esc(o.name)}">📋 कॉपी</button> <button type="button" class="btn g sm" style="color:#dc2626" data-del-of="${esc(o.name)}">🗑️</button></td></tr>`;
+  }).join("");
+  tabBody=`<div class="g2">
+   <div class="card"><h3>➕ नया निरीक्षण अधिकारी जोड़ें</h3><p class="sub">जोड़ते ही अधिकारी का नाम फॉर्म के लॉगिन ड्रॉपडाउन में आ जाएगा।</p>
+    <div class="f"><label class="lb">अधिकारी का नाम एवं पदनाम *</label><input id="of_name" placeholder="जैसे: श्री रमेश वर्मा, सहकारी निरीक्षक"></div>
+    <div class="f"><label class="lb">मोबाइल नंबर (10 अंक)</label><input id="of_mobile" type="tel" maxlength="10" placeholder="10 अंकों का नंबर"></div>
+    <div class="f"><label class="lb">4-अंकीय यूनिक PIN (खाली छोड़ने पर ऑटो बनेगा)</label><input id="of_pin" maxlength="6" placeholder="जैसे: 4521"></div>
+    <div class="em" id="of_err" style="margin-bottom:8px"></div>
+    <button type="button" class="btn" id="of_save">💾 अधिकारी सूची में जोड़ें</button>
+   </div>
+   <div class="card"><h3>👥 पंजीकृत निरीक्षण अधिकारी एवं PIN (${allOfficers().length})</h3><div class="tw"><table><thead><tr><th>क्र.</th><th>अधिकारी का नाम</th><th>मोबाइल</th><th>PIN (पासवर्ड)</th><th>जाँच</th><th>कार्रवाई</th></tr></thead><tbody>${offTrs}</tbody></table></div></div>
+  </div>`;
  }else{
   tabBody=`<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">
    <select id="flt_br" style="max-width:190px"><option value="सभी">सभी शाखाएँ (14)</option>${BRANCHES.map(b=>`<option${fBranch===b?" selected":""}>${esc(b)}</option>`).join("")}</select>
@@ -1080,37 +1129,40 @@ function renderDash(){
    <select id="flt_grd" style="max-width:170px"><option value="सभी">सभी ग्रेड (A/B/C/D)</option>${["A","B","C","D"].map(g=>`<option value="${g}"${fGrd===g?" selected":""}>ग्रेड ${g}</option>`).join("")}</select>
    <input id="flt_q" value="${esc(fQ)}" placeholder="🔍 PACS / अधिकारी / शाखा खोजें…" style="max-width:230px">
    ${(fBranch!=="सभी"||fOff!=="सभी"||fGrd!=="सभी"||fQ)?'<button type="button" class="btn g sm" id="flt_clr">✕ फ़िल्टर साफ़</button>':""}
-  </div><h3 style="font-size:14px;margin-bottom:10px">🏛️ PACS समिति कार्ड (${filt.length})</h3>${cards||'<p class="mu">अभी कोई प्रविष्टि नहीं मिली।</p>'}</div>`;
+  </div><h3 style="font-size:14px;margin-bottom:10px">🗂️ PACS समिति कार्ड (${filt.length})</h3><div class="pgrid">${cards||'<p class="mu">अभी कोई प्रविष्टि नहीं मिली।</p>'}</div></div>`;
  }
 
- app.innerHTML=`<div class="dbar">
-  <div class="dl"><span>${demo?"डेमो डेटा":"लाइव · "+src.length+" / 149 PACS"}</span></div>
-  <div class="row" style="gap:6px">
-   <button class="btn g sm" data-act="refresh">↻ ताज़ा करें</button>
-   <button class="btn g sm" data-act="demo">${demo?"लाइव देखें":"डेमो देखें"}</button>
-   <button class="btn sm" data-act="xls">↓ Excel (${filt.length})</button>
-   <button class="btn sm" style="background:#0891b2" data-act="pdf">📄 PDF रिपोर्ट (${filt.length})</button>
-   <button class="btn g sm" data-act="csv">↓ CSV</button>
-   <button class="btn g sm" data-act="lock">🔒 लॉक</button>
-  </div>
+ app.innerHTML=`<div class="tools">
+  <span class="mu">${demo?"<b>डेमो डेटा</b>":`<span class="live"></span>लाइव · <b>${src.length} / 149</b> PACS`}</span>
+  <span style="flex:1"></span>
+  <button class="btn g sm" data-act="refresh">↻ ताज़ा करें</button>
+  <button class="btn g sm" data-act="demo">${demo?"डेमो बंद":"डेमो देखें"}</button>
+  <button class="btn sm" style="background:linear-gradient(120deg,#059669,#0d9488)" data-act="xls">⬇ Excel (${filt.length})</button>
+  <button class="btn sm" style="background:#0891b2" data-act="pdf">📄 PDF रिपोर्ट (${filt.length})</button>
+  <button class="btn g sm" data-act="csv">⬇ CSV</button>
+  <button class="btn g sm" data-act="lock">🔒 लॉक</button>
  </div>
- <div class="kpis" style="margin-bottom:14px">
-  <div class="kpi" style="border-top:4px solid #4f46e5"><small>कुल PACS पूर्ण</small><b style="color:#4f46e5">${src.length} / 149</b></div>
-  <div class="kpi" style="border-top:4px solid #16a34a"><small>A - Good (उत्तम)</small><b style="color:#16a34a">${cntG("A")}</b></div>
-  <div class="kpi" style="border-top:4px solid #2563eb"><small>B - Normal (संतोषजनक)</small><b style="color:#2563eb">${cntG("B")}</b></div>
-  <div class="kpi" style="border-top:4px solid #d97706"><small>C - Gambhir (गंभीर)</small><b style="color:#d97706">${cntG("C")}</b></div>
-  <div class="kpi" style="border-top:4px solid #dc2626"><small>D - Atigambhir (अतिगंभीर)</small><b style="color:#dc2626">${cntG("D")}</b></div>
+ <div class="kp">
+  <div class="k" style="border-top:4px solid #4f46e5"><b style="color:#4f46e5">${src.length} / 149</b><span>कुल PACS पूर्ण (${totPct}%)</span><em>बाकी: ${149-src.length} PACS</em></div>
+  <div class="k" style="border-top:4px solid #059669"><b style="color:#059669">${gA}</b><span>ग्रेड A - उत्तम</span><em>${pct(gA)}% पूर्ण में से</em></div>
+  <div class="k" style="border-top:4px solid #2563eb"><b style="color:#2563eb">${gB}</b><span>ग्रेड B - संतोषजनक</span><em>${pct(gB)}% पूर्ण में से</em></div>
+  <div class="k" style="border-top:4px solid #d97706"><b style="color:#d97706">${gC+gD}</b><span>C (गंभीर) + D (अतिगंभीर)</span><em>C:${gC} · D:${gD}</em></div>
+  <div class="k" style="border-top:4px solid #0891b2"><b style="color:#0891b2">${todayCnt}</b><span>आज जमा हुए</span><em>कुल अधिकारी: ${allOfficers().length}</em></div>
  </div>
- <div class="d-tabs">
-  <button type="button" class="d-tab ${dashTab==="pacs"?"on":""}" data-dtab="pacs">🏛️ PACS कार्ड (${filt.length})</button>
-  <button type="button" class="d-tab ${dashTab==="branch"?"on":""}" data-dtab="branch">🏢 शाखा कार्ड (${BRANCHES.length})</button>
-  <button type="button" class="d-tab ${dashTab==="officer"?"on":""}" data-dtab="officer">👨‍💼 निरीक्षणकर्ता कार्ड (${allOfficers().length})</button>
+ <div class="sub-tabs">
+  <button type="button" class="${dashTab==="hi"?"on":""}" data-dtab="hi">📊 विश्लेषण (Hi-Tech)</button>
+  <button type="button" class="${dashTab==="pacs"?"on":""}" data-dtab="pacs">🗂️ PACS कार्ड (${filt.length})</button>
+  <button type="button" class="${dashTab==="branch"?"on":""}" data-dtab="branch">🏢 शाखा कार्ड (${BRANCHES.length})</button>
+  <button type="button" class="${dashTab==="officer"?"on":""}" data-dtab="officer">👨‍💼 निरीक्षणकर्ता (${allOfficers().length})</button>
+  <button type="button" class="${dashTab==="pending"?"on":""}" data-dtab="pending">📁 बाकी PACS (${149-src.length})</button>
+  <button type="button" class="${dashTab==="officers"?"on":""}" data-dtab="officers">👤 अधिकारी व PIN</button>
  </div>
  ${tabBody}`;
 
  $$("[data-dtab]").forEach(b=>b.onclick=()=>{dashTab=b.dataset.dtab;renderDash()});
  $$("[data-pick-br]").forEach(b=>b.onclick=()=>{fBranch=b.dataset.pickBr;dashTab="pacs";renderDash()});
  $$("[data-pick-off]").forEach(b=>b.onclick=()=>{fOff=b.dataset.pickOff;dashTab="pacs";renderDash()});
+ $$("[data-hjump]").forEach(b=>b.onclick=()=>{fGrd=b.dataset.hjump;dashTab="pacs";renderDash()});
  if($("#flt_br"))$("#flt_br").onchange=e=>{fBranch=e.target.value;renderDash()};
  if($("#flt_off"))$("#flt_off").onchange=e=>{fOff=e.target.value;renderDash()};
  if($("#flt_grd"))$("#flt_grd").onchange=e=>{fGrd=e.target.value;renderDash()};
@@ -1118,6 +1170,25 @@ function renderDash(){
  if($("#flt_clr"))$("#flt_clr").onclick=()=>{fBranch="सभी";fOff="सभी";fGrd="सभी";fQ="";renderDash()};
  if($("#flt_br_q"))$("#flt_br_q").oninput=e=>{fBrQ=e.target.value;renderDash();const el=$("#flt_br_q");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}};
  if($("#flt_off_q"))$("#flt_off_q").oninput=e=>{fOffQ=e.target.value;renderDash();const el=$("#flt_off_q");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}};
+ if($("#pen_br"))$("#pen_br").onchange=e=>{fBranch=e.target.value;renderDash()};
+ if($("#pen_st"))$("#pen_st").onchange=e=>{fPenSt=e.target.value;renderDash()};
+ if($("#pen_q"))$("#pen_q").oninput=e=>{fPenQ=e.target.value;renderDash();const el=$("#pen_q");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}};
+ $$("[data-copy-pin]").forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(`${b.dataset.copyNm} | PIN: ${b.dataset.copyPin}`);toast("PIN कॉपी हुआ: "+b.dataset.copyPin)});
+ $$("[data-del-of]").forEach(b=>b.onclick=async()=>{
+  const nm=b.dataset.delOf;if(!confirm(`क्या आप "${nm}" को अधिकारी सूची से हटाना चाहते हैं?`))return;
+  customOfficers=customOfficers.filter(o=>o.name!==nm);ls.set("d60_custom_officers",customOfficers);
+  if(serverOfficers)serverOfficers=serverOfficers.filter(o=>o.name!==nm);
+  if(API_OK){try{await api("delete_officer",{pw:pw||"ncd#2026",name:nm})}catch{}}
+  toast("अधिकारी हटाया गया ✓");renderDash();
+ });
+ if($("#of_save"))$("#of_save").onclick=async()=>{
+  const n=($("#of_name")?.value||"").trim(),m=($("#of_mobile")?.value||"").trim(),p=($("#of_pin")?.value||"").trim()||String(Math.floor(1000+Math.random()*9000));
+  if(!n){$("#of_err").textContent="अधिकारी का नाम दर्ज करना आवश्यक है";return}
+  $("#of_err").textContent="";const ob={name:n,mobile:m,pin:p};
+  customOfficers.push(ob);ls.set("d60_custom_officers",customOfficers);
+  if(API_OK){try{await api("save_officer",{pw:pw||"ncd#2026",officer:ob})}catch{}}
+  toast("नया अधिकारी जोड़ा गया (PIN: "+p+") ✓");renderDash();
+ };
 }
 
 function openRow(ref){
