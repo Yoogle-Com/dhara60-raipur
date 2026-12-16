@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>धारा 60 जाँच डैशबोर्ड — PACS निरीक्षण पोर्टल</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: indigo header band, one centred column; form is a stepper, dashboard is filter panel + chart grid + table */
+:root{--bg:#f4f6fb;--sf:#fff;--sf2:#f8fafc;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--pr:#4f46e5;--pr2:#7c3aed;--ok:#059669;--wa:#d97706;--er:#dc2626;--hd1:#312e81;--hd2:#6d28d9;--c1:#059669;--c2:#65a30d;--c3:#d97706;--c4:#ea580c;--c5:#dc2626;--tint:rgba(99,102,241,.1);--sh:0 1px 3px rgba(15,23,42,.08),0 8px 24px rgba(15,23,42,.05);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--sf:#141b2e;--sf2:#10172a;--tx:#e8ecf5;--mu:#94a3b8;--bd:#25304a;--pr:#818cf8;--pr2:#a78bfa;--c1:#34d399;--c2:#a3e635;--c3:#fbbf24;--c4:#fb923c;--c5:#f87171;--ok:#34d399;--wa:#fbbf24;--er:#f87171;--tint:rgba(129,140,248,.16);--sh:0 1px 3px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1020;--sf:#141b2e;--sf2:#10172a;--tx:#e8ecf5;--mu:#94a3b8;--bd:#25304a;--pr:#818cf8;--pr2:#a78bfa;--c1:#34d399;--c2:#a3e635;--c3:#fbbf24;--c4:#fb923c;--c5:#f87171;--ok:#34d399;--wa:#fbbf24;--er:#f87171;--tint:rgba(129,140,248,.16);--sh:0 1px 3px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,"Noto Sans Devanagari",system-ui,sans-serif}
+header{background:linear-gradient(120deg,var(--hd1),var(--hd2));color:#fff;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hd{max-width:1240px;margin:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:700;flex:none}
+.hd h1{margin:0;font-size:18px;line-height:1.3}.hd small{opacity:.85;display:block;font-size:12px}
+.hd>div:nth-child(2){min-width:0;flex:1 1 240px}
+nav{margin-left:auto;display:flex;gap:6px;background:rgba(255,255,255,.14);padding:4px;border-radius:12px}
+nav button{border:0;background:transparent;color:#fff;padding:8px 16px;border-radius:9px;font:600 14px inherit;cursor:pointer}
+nav button.on{background:#fff;color:#4338ca}
+main{max-width:1240px;margin:auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--sh);padding:20px;min-width:0}
+.steps{display:flex;gap:6px;margin-bottom:18px;overflow-x:auto}
+.st{flex:1;min-width:92px;font-size:12px;color:var(--mu);border-top:4px solid var(--bd);padding-top:6px}
+.st.done{border-color:var(--ok);color:var(--tx)}.st.on{border-color:var(--pr);color:var(--pr);font-weight:600}
+h2{margin:0 0 4px;font-size:20px}h3{margin:0 0 10px;font-size:15px}.sub{color:var(--mu);margin:0 0 18px;font-size:13px}
+.f{margin-bottom:18px}.f>.lb,.f>label{display:block;font-weight:600;margin-bottom:6px}
+.lb i,label i{font-style:normal;color:var(--pr);margin-right:6px}.req{color:var(--er)}
+input[type=text],input[type=number],input[type=tel],input[type=date],input[type=password],input[type=datetime-local],select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;min-width:0}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--pr);box-shadow:0 0 0 3px var(--tint)}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.op{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--bd);border-radius:10px;cursor:pointer;background:var(--bg)}
+.op:has(input:checked){border-color:var(--pr);background:var(--tint)}
+.err{border-color:var(--er)!important}.em{color:var(--er);font-size:12px;margin-top:4px}
+.bar{display:flex;justify-content:space-between;margin-top:8px;gap:10px}
+.btn{border:0;border-radius:10px;padding:11px 20px;font:600 14px inherit;cursor:pointer;background:linear-gradient(120deg,var(--pr),var(--pr2));color:#fff}
+.btn.g{background:var(--bg);color:var(--tx);border:1.5px solid var(--bd)}.btn.sm{padding:7px 12px;font-size:13px}.btn[disabled]{opacity:.5;cursor:default}
+.warn{border:1.5px solid var(--wa);background:rgba(217,119,6,.1);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.warn.bad{border-color:var(--er);background:rgba(220,38,38,.08)}
+.ok{text-align:center;padding:30px 10px}.ok .ck{width:68px;height:68px;border-radius:50%;background:var(--ok);color:#fff;font-size:34px;display:grid;place-items:center;margin:0 auto 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row.sp{justify-content:space-between}
+.ph{display:flex;gap:10px;flex-wrap:wrap}.ph .th{position:relative;width:96px;height:96px;border-radius:10px;overflow:hidden;border:1.5px solid var(--bd)}
+.ph .th img{width:100%;height:100%;object-fit:cover;display:block}.ph .th button{position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(15,23,42,.75);color:#fff;cursor:pointer}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.k{padding:14px 16px;border-radius:14px;background:var(--sf);border:1px solid var(--bd);box-shadow:var(--sh);min-width:0}
+.k b{display:block;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}.k span{color:var(--mu);font-size:13px;display:block}.k em{font-style:normal;color:var(--mu);font-size:11px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-bottom:14px}
+.br{display:grid;grid-template-columns:minmax(90px,150px) 1fr 38px;gap:8px;align-items:center;margin:8px 0;font-size:13px;cursor:pointer;border-radius:8px}
+.br.on{background:var(--tint)}.br>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.br b{text-align:right;font-variant-numeric:tabular-nums}
+.tr{height:12px;background:var(--bg);border-radius:8px;overflow:hidden;display:flex}.tr div,.tr i{height:100%;display:block;transition:width .4s}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-weight:600;cursor:pointer;user-select:none}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--tint)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:5px 11px;border:1.5px solid var(--bd);border-radius:99px;background:var(--bg);font:500 13px inherit;color:var(--tx);cursor:pointer}
+.chip.on{border-color:var(--pr);background:var(--tint);color:var(--pr);font-weight:600}.chip small{color:var(--mu);font-size:11px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.fg label{font-size:12px;color:var(--mu);display:block;margin-bottom:3px}
+.fg select,.fg input{padding:8px 10px;font-size:13px}
+.mu{color:var(--mu)}.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:6px;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.live{animation:none}.tr div,.tr i{transition:none}}
+.sub-tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--bd);margin-bottom:14px;overflow-x:auto}
+.sub-tabs button{border:0;background:transparent;color:var(--mu);padding:9px 14px;font:600 14px inherit;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
+.sub-tabs button.on{color:var(--pr);border-color:var(--pr)}
+.donut{width:150px;height:150px;flex:none}.donut .seg{cursor:pointer;stroke-linecap:butt}.dn{font:700 20px Inter,sans-serif;fill:var(--tx)}.dl{font:11px Inter,sans-serif;fill:var(--mu)}.tk{font:10px Inter,sans-serif;fill:var(--mu)}
+.leg{display:grid;gap:6px;font-size:13px;flex:1;min-width:150px}.leg div{display:flex;align-items:center;gap:8px;cursor:pointer;padding:2px 6px;border-radius:8px}.leg div.on{background:var(--tint)}.leg i{width:10px;height:10px;border-radius:3px;flex:none}.leg b{margin-left:auto;font-variant-numeric:tabular-nums}
+.mt{display:grid;grid-template-columns:minmax(120px,1fr) 2fr 44px;gap:8px;align-items:center;margin:8px 0;font-size:13px}.mt>span:first-child{min-width:0}
+.pri{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd);cursor:pointer}.pri:last-child{border:0}.pri>div{min-width:0}.pri b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-bg{position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:50;display:flex;justify-content:flex-end}
+.dr{width:min(560px,100%);height:100%;overflow-y:auto;background:var(--sf);padding:18px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) 18px;border-left:1px solid var(--bd)}
+.qa{padding:8px 0;border-bottom:1px solid var(--bd)}.qa small{display:block;color:var(--mu)}.qa div{font-weight:500;overflow-wrap:anywhere}
+#tt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:80;max-width:min(92vw,520px);box-shadow:var(--sh)}
+textarea.big{min-height:160px;font-family:ui-monospace,monospace;font-size:13px}
+@media (max-width:560px){nav{width:100%}nav button{flex:1}.card{padding:16px}.k b{font-size:24px}}
+[hidden]{display:none!important}
+
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.hcard{padding:14px 16px;border-radius:14px;background:var(--sf);border:1.5px solid var(--bd);box-shadow:var(--sh);cursor:pointer;transition:transform .15s,border-color .15s;position:relative;overflow:hidden}
+.hcard:hover{transform:translateY(-2px);border-color:var(--pr)}
+.hcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--hc,var(--pr))}
+.hcard b{display:block;font-size:26px;line-height:1.15;margin-bottom:2px}
+.hcard span{font-size:13px;font-weight:600;display:block}
+.hcard small{font-size:11px;color:var(--mu)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.pcard{background:var(--sf);border:1.5px solid var(--bd);border-left:5px solid var(--ok);border-radius:14px;padding:15px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px;transition:transform .15s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard.is-low{border-left-color:var(--er);background:linear-gradient(180deg,rgba(220,38,38,.03),transparent 50%)}
+.pcard.is-warn{border-left-color:var(--wa)}
+.pcard.is-full{border-left-color:var(--ok);background:linear-gradient(180deg,rgba(5,150,105,.03),transparent 50%)}
+.ckrow{display:flex;flex-wrap:wrap;gap:5px}
+.ckp{font-size:11px;font-weight:600;padding:3px 7px;border-radius:6px;border:1px solid var(--bd)}
+.ckp.y{background:rgba(5,150,105,.1);color:var(--ok);border-color:rgba(5,150,105,.25)}
+.ckp.n{background:rgba(220,38,38,.1);color:var(--er);border-color:rgba(220,38,38,.25)}
+.segbar{height:18px;border-radius:99px;overflow:hidden;display:flex;background:var(--bg);border:1px solid var(--bd);margin:10px 0}
+.segbar>div{height:100%;transition:width .4s;cursor:pointer}
+
+.sec-h{background:rgba(79,70,229,.08);border-left:4px solid var(--pr);padding:8px 12px;border-radius:8px;font-weight:700;font-size:14px;color:var(--pr);margin:18px 0 12px}
+.tbl-in{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.tbl-in th,.tbl-in td{border:1px solid var(--bd);padding:6px;text-align:left;white-space:normal}
+.tbl-in th{background:var(--sf2);font-weight:600;color:var(--tx)}
+.tbl-in input{padding:6px 8px;font-size:12px;border-radius:6px}
+</style></head><body>
+<header><div class="hd"><div class="logo">60</div><div><h1>धारा 60 जाँच डैशबोर्ड — PACS निरीक्षण टीप</h1><small>कार्यालय उप आयुक्त, सहकारिता एवं उप पंजीयक · जिला रायपुर (छ.ग.)</small></div>
+<nav><button id="t-form">प्रपत्र</button><button id="t-dash">डैशबोर्ड 🔒</button></nav></div></header>
+<main id="app"></main>
+<footer style="text-align:center;padding:20px 16px 34px;color:var(--mu);font-size:13px;border-top:1px solid var(--bd);margin-top:32px">
+  <div style="font-weight:700;font-size:15px;color:var(--tx)">DRCS कार्यालय , रायपुर</div>
+  <div style="font-size:11px;margin-top:2px;opacity:.85">कार्यालय उप आयुक्त, सहकारिता एवं उप पंजीयक, सहकारी संस्थाएं, जिला रायपुर (छ.ग.)</div>
+</footer>
+<div id="dr-host"></div><div id="tt" hidden></div>
+<script>
+"use strict";
+/* >>> यहाँ नई Google Sheet (Dhara 60 Data) का Apps Script Web App URL चिपकाएँ <<< */
+const API_URL="https://script.google.com/macros/s/AKfycbydDSpeB9eTvIzENiQUAo-6vrVRNpwHJdBHxS35DeNNEgYVcckkNGJ5GGtO0SW5ji55/exec";
+const API_OK=/^(https:\/\/script\.google(usercontent)?\.com\/|http:\/\/127\.0\.0\.1)/.test(API_URL);
+
+const PACS_MASTER=[{"sr":1,"br":"धरसींवा","n":"सोण्ड्रा (SONDRA)","hi":"सोण्ड्रा","b":"धरसीवां","reg":"117","rdt":"1914-01-25","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493221","mob":"9926728439","em":"sondra4583@gmail.com","mem":886,"ay":"2025","id":"C220010051292","ac":"624015064705","qtl":"14333.20"},{"sr":2,"br":"धरसींवा","n":"गिरौद (GIROUD)","hi":"गिरौद","b":"धरसीवां","reg":"206","rdt":"1917-10-02","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493111","mob":"9340737730","em":"giroudsociety206@gmail.com","mem":1091,"ay":"2025","id":"C220010044731","ac":"624015064716","qtl":"13247.20"},{"sr":3,"br":"धरसींवा","n":"देवरी (DEORI)","hi":"देवरी","b":"धरसीवां","reg":"665","rdt":"1954-05-11","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493221","mob":"9009537137","em":"SOCITYDEVRI665@YAHOO.COM","mem":758,"ay":"2025","id":"C220010001903","ac":"624015064727","qtl":"52793.20"},{"sr":4,"br":"धरसींवा","n":"पंडरभट्ठा (PANDARBHATTA)","hi":"पंडरभट्ठा","b":"धरसीवां","reg":"642","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493221","mob":"9302375865","em":"society642@gmail.com","mem":1246,"ay":"2025","id":"C220010014373","ac":"124005048860","qtl":"57814.40"},{"sr":5,"br":"धरसींवा","n":"कुम्हारी (KUMHARI)","hi":"कुम्हारी","b":"धरसीवां","reg":"1383","rdt":"1954-05-11","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493221","mob":"9993266959","em":"kumhari801@gmail.com","mem":1000,"ay":"2025","id":"C220010001775","ac":"624015064738","qtl":"23858.40"},{"sr":6,"br":"धरसींवा","n":"धरसींवा (DHARSIWA)","hi":"धरसींवा","b":"धरसीवां","reg":"164","rdt":"1916-05-07","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493221","mob":"9977417187","em":"dharsiwasabha164@gmail.com","mem":2321,"ay":"2025","id":"C220010001888","ac":"624015064749","qtl":"49821.60"},{"sr":7,"br":"धरसींवा","n":"परसतराई (PARASTARAI)","hi":"परसतराई","b":"धरसीवां","reg":"1069","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493221","mob":"9425519052","em":"pacsparastarai1069@gmail.com","mem":0,"ay":"2025","id":"C220010970916","ac":"124011869889","qtl":"32000.00"},{"sr":8,"br":"धरसींवा","n":"कूंरा (KUNRA)","hi":"कूंरा","b":"धरसीवां","reg":"644","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493221","mob":"7089369580","em":"kunra644@gmail.com","mem":1116,"ay":"2025","id":"C220010011961","ac":"124005048848","qtl":"44969.60"},{"sr":9,"br":"धरसींवा","n":"मोहदी (MOHDI)","hi":"मोहदी","b":"धरसीवां","reg":"643","rdt":"2020-09-11","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493221","mob":"7999813457","em":"mohadi0643@gmail.com","mem":1520,"ay":"2025","id":"C220010015028","ac":"124005048826","qtl":"58067.60"},{"sr":10,"br":"गंज रायपुर","n":"धरमपुरा (DHARAMPURA)","hi":"धरमपुरा","b":"धरसीवां","reg":"16","rdt":"1913-06-09","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 492012","mob":"8770961119","em":"jskbraipurdharampura16@gmail.com","mem":1168,"ay":"2025","id":"C220010002392","ac":"124000198843","qtl":"9944.00"},{"sr":11,"br":"गंज रायपुर","n":"टेकारी (TEKARI)","hi":"टेकारी","b":"धरसीवां","reg":"303","rdt":"1920-01-25","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493111","mob":"8889861266","em":"basantkamat@gmail.com","mem":1079,"ay":"2025","id":"C220010002985","ac":"124000200412","qtl":"22481.60"},{"sr":12,"br":"गंज रायपुर","n":"तुलसी (TULSI)","hi":"तुलसी","b":"धरसीवां","reg":"529","rdt":"1931-04-24","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493111","mob":"9165100639","em":"coopsotulsi529@gmail.com","mem":1051,"ay":"2025","id":"C220010001112","ac":"124000200467","qtl":"7644.00"},{"sr":13,"br":"गंज रायपुर","n":"दोंदेकला (DONDEKALA)","hi":"दोंदेकला","b":"धरसीवां","reg":"599","rdt":"1938-03-11","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493111","mob":"9111389877","em":"socitydondekala599@gmail.com","mem":1965,"ay":"2025","id":"C220010002550","ac":"124000200489","qtl":"51457.60"},{"sr":14,"br":"गंज रायपुर","n":"कचना (KACHNA)","hi":"कचना","b":"रायपुर","reg":"940","rdt":"1938-02-11","addr":"विकासखण्ड/ब्लॉक: रायपुर, जिला: रायपुर (छ.ग.), पिनकोड: 492014","mob":"9165718603","em":"kachnasamiti940@gmail.com","mem":1999,"ay":"2025","id":"C220010040206","ac":"124000200558","qtl":"15141.20"},{"sr":15,"br":"गंज रायपुर","n":"गुमा (GUMA)","hi":"गुमा","b":"धरसीवां","reg":"1589","rdt":"1957-02-09","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 492099","mob":"9575836994","em":"Gsssm010@gmail.com","mem":1534,"ay":"2025","id":"C220010001500","ac":"124000200604","qtl":"22452.00"},{"sr":16,"br":"गंज रायपुर","n":"उरला (URLA)","hi":"उरला","b":"धरसीवां","reg":"1730","rdt":"1961-03-08","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 492003","mob":"7000219171","em":"urla201516@gmail.com","mem":1397,"ay":"2025","id":"C220010002982","ac":"124000200693","qtl":"7761.60"},{"sr":17,"br":"भाठागांव","n":"भाठागांव (BHATHAGAON)","hi":"भाठागांव","b":"धरसीवां","reg":"","rdt":"","addr":"ग्राम/समिति: भाठागांव, ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.)","mob":"","em":"","mem":"","ay":"","id":"","ac":"124000200784","qtl":"3086.00"},{"sr":18,"br":"भाठागांव","n":"माना (MANA)","hi":"माना","b":"धरसीवां","reg":"132","rdt":"1914-06-28","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 492015","mob":"7772045265","em":"sabhamana@gmail.com","mem":2476,"ay":"2025","id":"C220010046456","ac":"124000199018","qtl":"15275.20"},{"sr":19,"br":"भाठागांव","n":"टाटीबंध (TATIBANDH)","hi":"टाटीबंध","b":"रायपुर","reg":"155","rdt":"1914-06-26","addr":"विकासखण्ड/ब्लॉक: रायपुर, जिला: रायपुर (छ.ग.), पिनकोड: 492099","mob":"7974386485","em":"societytati@gmail.com","mem":860,"ay":"2025","id":"C220010002161","ac":"124000199176","qtl":"3174.80"},{"sr":20,"br":"भाठागांव","n":"दतरेंगा (DATRENGA)","hi":"दतरेंगा","b":"धरसीवां","reg":"248","rdt":"1919-08-25","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"7354449196","em":"pacsdatrenga248@gmail.com","mem":455,"ay":"2025","id":"C220010011265","ac":"124000200376","qtl":"18276.40"},{"sr":21,"br":"भाठागांव","n":"सेजबहार (SEJBAHAR)","hi":"सेजबहार","b":"धरसीवां","reg":"490","rdt":"1930-05-12","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 492015","mob":"8959820777","em":"socsejbahar@gmail.com","mem":568,"ay":"2025","id":"C220010046830","ac":"124000200434","qtl":"23558.40"},{"sr":22,"br":"सिलयारी","n":"मलौद (MALOUD)","hi":"मलौद","b":"धरसीवां","reg":"196","rdt":"1916-09-08","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493116","mob":"9827393615","em":"pacsmaloud196@gmail.com","mem":1648,"ay":"2025","id":"C220010039010","ac":"124000187354","qtl":"28511.20"},{"sr":23,"br":"सिलयारी","n":"कुकेरा (KUKERA)","hi":"कुकेरा","b":"धरसीवां","reg":"1065","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493116","mob":"9425519052","em":"pacskukera1065@gmail.com","mem":0,"ay":"2025","id":"C220010970837","ac":"124011869437","qtl":"41444.00"},{"sr":24,"br":"सिलयारी","n":"सिलयारी (SILIYARI)","hi":"सिलयारी","b":"धरसीवां","reg":"1077","rdt":"1952-07-03","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493116","mob":"8319811387","em":"pacssiliyari1077@gmail.com","mem":1807,"ay":"2025","id":"C220010044393","ac":"124000187412","qtl":"48364.40"},{"sr":25,"br":"सिलयारी","n":"पथरी (PATHARI)","hi":"पथरी","b":"धरसीवां","reg":"1066","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493111","mob":"7898962105","em":"pacspathari1065@gmail.com","mem":0,"ay":"2025","id":"C220010970899","ac":"124011869459","qtl":"30586.80"},{"sr":26,"br":"सिलयारी","n":"नगरगांव (NAGARGAON)","hi":"नगरगांव","b":"धरसीवां","reg":"645","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493111","mob":"9765974200","em":"pacsnagargaon645@gmail.com","mem":1418,"ay":"2025","id":"C220010016724","ac":"124005043260","qtl":"43220.40"},{"sr":27,"br":"सिलयारी","n":"माढर (MAANDHAR)","hi":"माढर","b":"धरसीवां","reg":"1067","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493111","mob":"9425519052","em":"pacsmandhar1067@gmail.com","mem":0,"ay":"2025","id":"C220010970840","ac":"124011869460","qtl":"19149.60"},{"sr":28,"br":"सिलयारी","n":"सारागांव (SARAGAON)","hi":"सारागांव","b":"धरसीवां","reg":"1505","rdt":"1913-12-10","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9977483639","em":"pacssaragaon1505@gmail.com","mem":2027,"ay":"2025","id":"C220010051569","ac":"124000187434","qtl":"21224.80"},{"sr":29,"br":"सिलयारी","n":"पवनी (PAWANI)","hi":"पवनी","b":"धरसीवां","reg":"1068","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: धरसीवां, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9425519052","em":"pacspavani1067@gmail.com","mem":0,"ay":"2025","id":"C220010970839","ac":"124011869482","qtl":"39124.80"},{"sr":30,"br":"सिलयारी","n":"मढ़ी (MADHI)","hi":"मढ़ी","b":"तिल्दा","reg":"907","rdt":"1949-04-01","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493116","mob":"9617726404","em":"pacsmadhi907@gmail.com","mem":759,"ay":"2025","id":"C220010003621","ac":"124000187376","qtl":"33287.60"},{"sr":31,"br":"सिलयारी","n":"बरतोरी (BARATORI)","hi":"बरतोरी","b":"तिल्दा","reg":"639","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493116","mob":"8964804988","em":"pacsbartori639@gmail.com","mem":759,"ay":"2025","id":"C220010047197","ac":"124005043395","qtl":"33974.00"},{"sr":32,"br":"सिलयारी","n":"खौना (KHAUNA)","hi":"खौना","b":"तिल्दा","reg":"976","rdt":"1950-06-30","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"8963956964","em":"pacskhauna0976@gmail.com","mem":1288,"ay":"2025","id":"C220010001584","ac":"124000187398","qtl":"48826.00"},{"sr":33,"br":"सिलयारी","n":"रायखेड़ा (RAIKHEDA)","hi":"रायखेड़ा","b":"तिल्दा","reg":"640","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"8120798185","em":"pacsraikheda@gmail.com","mem":973,"ay":"2025","id":"C220010013179","ac":"124005043339","qtl":"50624.00"},{"sr":34,"br":"सिलयारी","n":"किरना (KIRNA)","hi":"किरना","b":"तिल्दा","reg":"1741","rdt":"1961-08-03","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493116","mob":"8770804068","em":"pacskirna1741@gmail.com","mem":1129,"ay":"2025","id":"C220010054120","ac":"124000187401","qtl":"55263.60"},{"sr":35,"br":"आरंग","n":"भानसोज (BHANSOJ)","hi":"भानसोज","b":"आरंग","reg":"1672","rdt":"1959-03-19","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9753780567","em":"pacsbhansoj1672@gmail.com","mem":2363,"ay":"2025","id":"C220010002100","ac":"624009000747","qtl":"40355.60"},{"sr":36,"br":"आरंग","n":"मालीडीह (MALIDIH)","hi":"मालीडीह","b":"आरंग","reg":"1070","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9826188262","em":"pacsmalidih1070@gmail.com","mem":0,"ay":"2025","id":"C220010970918","ac":"124011870146","qtl":"40000.00"},{"sr":37,"br":"आरंग","n":"फरफौद (FARFAUD)","hi":"फरफौद","b":"आरंग","reg":"646","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9685343085","em":"pacsfarfaud646@gmail.com","mem":2096,"ay":"2025","id":"C220010015230","ac":"124005050051","qtl":"35875.20"},{"sr":38,"br":"आरंग","n":"बोहारडीह (BOHARDIH)","hi":"बोहारडीह","b":"आरंग","reg":"","rdt":"","addr":"ग्राम/समिति: बोहारडीह, ब्लॉक: आरंग, जिला: रायपुर (छ.ग.)","mob":"","em":"","mem":"","ay":"","id":"","ac":"124011870293","qtl":"35000.00"},{"sr":39,"br":"आरंग","n":"मोखला (MOKHLA)","hi":"मोखला","b":"आरंग","reg":"1676","rdt":"1959-03-12","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"7926744220","em":"pacsmokhla1676@gmail.com","mem":1323,"ay":"2025","id":"C220010001486","ac":"624009000758","qtl":"37788.40"},{"sr":40,"br":"आरंग","n":"चरौदा (CHARODA)","hi":"चरौदा","b":"आरंग","reg":"1073","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493221","mob":"9826188262","em":"pacscharoda1073@gmail.com","mem":0,"ay":"2025","id":"C220010970922","ac":"124011870339","qtl":"37000.00"},{"sr":41,"br":"आरंग","n":"लखौली (LAKHOLI)","hi":"लखौली","b":"आरंग","reg":"647","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9926744220","em":"lakholisamiti@gmail.com","mem":1326,"ay":"2025","id":"C220010015989","ac":"124005050084","qtl":"61965.60"},{"sr":42,"br":"आरंग","n":"गौरभाठ (GAURBHAT)","hi":"गौरभाठ","b":"आरंग","reg":"1686","rdt":"1959-12-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"6260487553","em":"pacsgourbhat1686@gmail.com","mem":2139,"ay":"2025","id":"C220010002070","ac":"624009000769","qtl":"65622.80"},{"sr":43,"br":"आरंग","n":"भलेरा (BHALERA)","hi":"भलेरा","b":"आरंग","reg":"666","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9926158620","em":"pacsbhalera666@gmail.com","mem":936,"ay":"2025","id":"C220010047040","ac":"124005050108","qtl":"33866.80"},{"sr":44,"br":"आरंग","n":"भिलाई (BHILAI)","hi":"भिलाई","b":"आरंग","reg":"1691","rdt":"1959-12-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9754440399","em":"pacsbhilai1691@gmail.com","mem":1345,"ay":"2025","id":"C220010003038","ac":"624009000770","qtl":"46752.80"},{"sr":45,"br":"आरंग","n":"गोईंदा (GOINDA)","hi":"गोईंदा","b":"आरंग","reg":"648","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9826982392","em":"pacsgovinda648@gmail.com","mem":1881,"ay":"2025","id":"C220010015791","ac":"124005050131","qtl":"71880.40"},{"sr":46,"br":"आरंग","n":"देवरी (DEVRI)","hi":"देवरी","b":"आरंग","reg":"951","rdt":"1958-10-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"7909976737","em":"pacsdevri951@gmail.com","mem":2011,"ay":"2025","id":"C220010001557","ac":"624009000781","qtl":"35872.00"},{"sr":47,"br":"आरंग","n":"अकोलीकला (AKOLIKALA)","hi":"अकोलीकला","b":"आरंग","reg":"1080","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9826188262","em":"pacsakolikala1080@gmail.com","mem":0,"ay":"2025","id":"C220010970946","ac":"124011870384","qtl":"35000.00"},{"sr":48,"br":"आरंग","n":"बाना (BANA)","hi":"बाना","b":"आरंग","reg":"649","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9926114670","em":"pacsbana649@gmail.com","mem":1939,"ay":"2025","id":"C220010013911","ac":"124005050175","qtl":"41369.60"},{"sr":49,"br":"आरंग","n":"बनरसी (BANARASI)","hi":"बनरसी","b":"आरंग","reg":"1072","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9826188262","em":"pacsbanarasi1072@gmail.com","mem":0,"ay":"2025","id":"C220010970921","ac":"124011870351","qtl":"40000.00"},{"sr":50,"br":"आरंग","n":"गुल्लू (GULLU)","hi":"गुल्लू","b":"आरंग","reg":"650","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9926084907","em":"pacsgullu0650@gmail.com","mem":2561,"ay":"2025","id":"C220010013739","ac":"124005050153","qtl":"86892.40"},{"sr":51,"br":"आरंग","n":"चपरीद (CHAPRID)","hi":"चपरीद","b":"आरंग","reg":"651","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"6261315045","em":"pacschaprid@gmail.com","mem":2315,"ay":"2025","id":"C220010024264","ac":"124005050200","qtl":"42768.00"},{"sr":52,"br":"आरंग","n":"समोदा (SAMODA)","hi":"समोदा","b":"आरंग","reg":"1083","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9826188262","em":"pacssamoda1083@gmail.com","mem":0,"ay":"2025","id":"C220010970956","ac":"124011870431","qtl":"60000.00"},{"sr":53,"br":"आरंग","n":"रीवा (REEWA)","hi":"रीवा","b":"आरंग","reg":"1527","rdt":"1957-01-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9617045235","em":"pacsreewa1527@gmail.com","mem":1720,"ay":"2025","id":"C220010002995","ac":"624009000805","qtl":"86300.00"},{"sr":54,"br":"आरंग","n":"जरौद (JAROUD)","hi":"जरौद","b":"आरंग","reg":"653","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9753029503","em":"pacsjaroud653@gmail.com","mem":1254,"ay":"2025","id":"C220010000955","ac":"124005050255","qtl":"64412.80"},{"sr":55,"br":"आरंग","n":"खमतराई (KHAMTARAI)","hi":"खमतराई","b":"आरंग","reg":"654","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"8839384135","em":"pacskhamtari654@gmail.com","mem":1302,"ay":"2025","id":"C220010015469","ac":"124005050288","qtl":"57573.20"},{"sr":56,"br":"आरंग","n":"आरंग (ARANG)","hi":"आरंग","b":"आरंग","reg":"1438","rdt":"1959-03-11","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9893728768","em":"pacsarang1438@gmail.com","mem":2215,"ay":"2025","id":"C220010001921","ac":"624009000792","qtl":"51752.00"},{"sr":57,"br":"आरंग","n":"अमेठी (AMETHI)","hi":"अमेठी","b":"आरंग","reg":"1081","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9826188262","em":"pacsamethi1081@gmail.com","mem":0,"ay":"2025","id":"C220010970950","ac":"124011870408","qtl":"50000.00"},{"sr":58,"br":"आरंग","n":"पंधी (PANDHI)","hi":"पंधी","b":"आरंग","reg":"652","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9993233841","em":"pacspandhi652@gmail.com","mem":888,"ay":"2025","id":"C220010012517","ac":"124005050233","qtl":"25932.40"},{"sr":59,"br":"मंदिरहसौद","n":"गोढ़ी (GODHI)","hi":"गोढ़ी","b":"आरंग","reg":"656","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 492101","mob":"9826119278","em":"godhisociety@gmail.com","mem":2204,"ay":"2025","id":"C220010016444","ac":"124005044015","qtl":"43102.40"},{"sr":60,"br":"मंदिरहसौद","n":"तोड़गांव (TODGAON)","hi":"तोड़गांव","b":"आरंग","reg":"1082","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9826188262","em":"pacstodgaon1082@gmail.com","mem":0,"ay":"2025","id":"C220010970952","ac":"124011870634","qtl":"43000.00"},{"sr":61,"br":"मंदिरहसौद","n":"टेकारी (TEKARI)","hi":"टेकारी","b":"आरंग","reg":"655","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9926750931","em":"tekarisociety655@gmail.com","mem":847,"ay":"2025","id":"C220010012658","ac":"124005043838","qtl":"42332.40"},{"sr":62,"br":"मंदिरहसौद","n":"खुटेरी (KHUTERI)","hi":"खुटेरी","b":"आरंग","reg":"1576","rdt":"1958-10-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 492101","mob":"9977344277","em":"khuterisociety1576@gmail.com","mem":739,"ay":"2025","id":"C220010001519","ac":"124000214426","qtl":"38684.80"},{"sr":63,"br":"मंदिरहसौद","n":"मंदिरहसौद (MANDIRHASAUD)","hi":"मंदिरहसौद","b":"आरंग","reg":"482","rdt":"1963-10-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 492101","mob":"9926603513","em":"m.hasaudsociety482@gmail.com","mem":1043,"ay":"2025","id":"C220010002344","ac":"124000214391","qtl":"42413.60"},{"sr":64,"br":"मंदिरहसौद","n":"बरौदा (BARAUDA)","hi":"बरौदा","b":"आरंग","reg":"1118","rdt":"1960-03-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 492016","mob":"9926158305","em":"pecsbarauda1118@gmail.com","mem":920,"ay":"2025","id":"C220010002975","ac":"124000214459","qtl":"7239.20"},{"sr":65,"br":"मंदिरहसौद","n":"पलौद (PALOUD)","hi":"पलौद","b":"आरंग","reg":"1674","rdt":"1958-07-13","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 492101","mob":"9826733049","em":"samitipaloud@gmail.com","mem":1590,"ay":"2025","id":"C220010001541","ac":"124000214482","qtl":"46532.00"},{"sr":66,"br":"मंदिरहसौद","n":"गनौद (GANOUD)","hi":"गनौद","b":"आरंग","reg":"671","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9926158470","em":"pacsganoud@gmail.com","mem":1578,"ay":"2025","id":"C220010001052","ac":"124005044048","qtl":"68151.60"},{"sr":67,"br":"चंदखुरी","n":"पचेड़ा (PACHEDA)","hi":"पचेड़ा","b":"आरंग","reg":"857","rdt":"1946-06-18","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 492101","mob":"9111818021","em":"pachedasociety857@gmail.com","mem":1898,"ay":"2025","id":"C220010202128","ac":"624011009351","qtl":"44457.60"},{"sr":68,"br":"चंदखुरी","n":"नरदहा (NARDAHA)","hi":"नरदहा","b":"आरंग","reg":"861","rdt":"1959-12-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493111","mob":"8435846800","em":"hashkumarnaurange@gmail.com","mem":1685,"ay":"2025","id":"C220010003000","ac":"624011009362","qtl":"32206.80"},{"sr":69,"br":"चंदखुरी","n":"नारा (NARA)","hi":"नारा","b":"आरंग","reg":"1559","rdt":"1961-03-03","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"9669392250","em":"narasociety1559@gmail.com","mem":2100,"ay":"2025","id":"C220010003451","ac":"624011009373","qtl":"70716.80"},{"sr":70,"br":"चंदखुरी","n":"खौली (KHAULI)","hi":"खौली","b":"आरंग","reg":"1735","rdt":"1961-03-18","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"7610756229","em":"khaulipsss@gmail.com","mem":1125,"ay":"2025","id":"C220010001462","ac":"624011009384","qtl":"40391.60"},{"sr":71,"br":"चंदखुरी","n":"नगपुरा (NAGPURA)","hi":"नगपुरा","b":"आरंग","reg":"1739","rdt":"1960-03-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 492101","mob":"9893837375","em":"nagpurasociety@gmail.com","mem":2232,"ay":"2025","id":"C220010001939","ac":"624011009395","qtl":"45305.20"},{"sr":72,"br":"चंदखुरी","n":"मुनगी (MUNAGI)","hi":"मुनगी","b":"आरंग","reg":"1086","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493111","mob":"9399778838","em":"pacsmungi1086@gmail.com","mem":0,"ay":"2025","id":"C220010970960","ac":"124011870974","qtl":"27822.00"},{"sr":73,"br":"चंदखुरी","n":"मुनरेठी (MUNRETHI)","hi":"मुनरेठी","b":"आरंग","reg":"663","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 492101","mob":"8319192575","em":"munrethisociety@gmail.com","mem":756,"ay":"2025","id":"C220010014806","ac":"124005048928","qtl":"31376.40"},{"sr":74,"br":"भैंसा","n":"भैंसा (BHAINSA)","hi":"भैंसा","b":"आरंग","reg":"631","rdt":"1960-04-30","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"8959163884","em":"bhainsa631@gmail.com","mem":790,"ay":"2025","id":"C220010000991","ac":"624019017592","qtl":"41982.80"},{"sr":75,"br":"भैंसा","n":"खोरसी (KHORSI)","hi":"खोरसी","b":"आरंग","reg":"659","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"8120183213","em":"khorsi659@gmail.com","mem":671,"ay":"2025","id":"C220010024611","ac":"124005062589","qtl":"52042.80"},{"sr":76,"br":"भैंसा","n":"कोसरंगी (KOSRANGI)","hi":"कोसरंगी","b":"आरंग","reg":"738","rdt":"1960-03-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9754776628","em":"kosrangi738@gmail.com","mem":684,"ay":"2025","id":"C220010001028","ac":"624019017604","qtl":"66360.80"},{"sr":77,"br":"भैंसा","n":"देवरतिल्दा (DEVARTILDA)","hi":"देवरतिल्दा","b":"आरंग","reg":"660","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"6261447609","em":"devertilda660@gmail.com","mem":494,"ay":"2025","id":"C220010016257","ac":"124005040145","qtl":"45074.00"},{"sr":78,"br":"भैंसा","n":"संकरी (SAKARI)","hi":"संकरी","b":"आरंग","reg":"949","rdt":"1960-03-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9926769712","em":"cooprativesocietysakari.949@gmail.com","mem":596,"ay":"2025","id":"C220010001601","ac":"624019017615","qtl":"74558.40"},{"sr":79,"br":"भैंसा","n":"कोरासी (KORASI)","hi":"कोरासी","b":"आरंग","reg":"661","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9009778301","em":"pacskorasi@gmail.com","mem":731,"ay":"2025","id":"C220010013494","ac":"124005040167","qtl":"69463.20"},{"sr":80,"br":"भैंसा","n":"अमसेना (AMSENA)","hi":"अमसेना","b":"आरंग","reg":"662","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9977137886","em":"pacsamsena662@gmail.com","mem":685,"ay":"2025","id":"C220010012384","ac":"124005040203","qtl":"69932.40"},{"sr":81,"br":"भैंसा","n":"अमोदी (AMODI)","hi":"अमोदी","b":"आरंग","reg":"1124","rdt":"1960-03-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9754595322","em":"amodisoc@gmail.com","mem":1118,"ay":"2025","id":"C220010001305","ac":"624019017626","qtl":"54206.80"},{"sr":82,"br":"भैंसा","n":"सेमरिया (SEMARIYA)","hi":"सेमरिया","b":"आरंग","reg":"664","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9617247746","em":"semariyasoc664@gmail.com","mem":388,"ay":"2025","id":"C220010023972","ac":"124005040258","qtl":"40832.80"},{"sr":83,"br":"भैंसा","n":"चिखली (CHIKHALI)","hi":"चिखली","b":"आरंग","reg":"1143","rdt":"1960-04-30","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493441","mob":"7354808111","em":"soc1143chikhali@gmail.com","mem":690,"ay":"2025","id":"C220010002130","ac":"624019017637","qtl":"72136.80"},{"sr":84,"br":"भैंसा","n":"भंडार (BHANDAR)","hi":"भंडार","b":"आरंग","reg":"1733","rdt":"1960-03-31","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"8319924050","em":"bhandarsociety1733@gmail.com","mem":1546,"ay":"2025","id":"C220010002587","ac":"624019017648","qtl":"73997.60"},{"sr":85,"br":"भैंसा","n":"सेजा (SEJA)","hi":"सेजा","b":"आरंग","reg":"1074","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: आरंग, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9826188262","em":"pacsseja1074@gmail.com","mem":0,"ay":"2025","id":"C220010970923","ac":"124010853711","qtl":"30524.00"},{"sr":86,"br":"अभनपुर","n":"सिवनी (SEONI)","hi":"सिवनी","b":"अभनपुर","reg":"412","rdt":"1928-06-26","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9575557728","em":"societyseoni412@gmail.com","mem":1671,"ay":"2025","id":"C220010044063","ac":"124000198048","qtl":"50082.40"},{"sr":87,"br":"अभनपुर","n":"पचेड़ा (PACHEDA)","hi":"पचेड़ा","b":"अभनपुर","reg":"1499","rdt":"1956-03-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9754956229","em":"societypacheda1499@gmail.com","mem":1003,"ay":"2025","id":"C220010043988","ac":"124000198059","qtl":"44724.80"},{"sr":88,"br":"अभनपुर","n":"केन्द्री (KENDRI)","hi":"केन्द्री","b":"अभनपुर","reg":"495","rdt":"1930-05-30","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9926115356","em":"Iss.kendri@gmail.com","mem":1985,"ay":"2025","id":"C220010203726","ac":"124000198060","qtl":"37842.80"},{"sr":89,"br":"अभनपुर","n":"बकतरा (BAKTARA)","hi":"बकतरा","b":"अभनपुर","reg":"1075","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9827229991","em":"pacsbaktara1075@gmail.com","mem":0,"ay":"2025","id":"C220010970927","ac":"124011874356","qtl":"35000.00"},{"sr":90,"br":"अभनपुर","n":"बेन्द्री (BENDRI)","hi":"बेन्द्री","b":"अभनपुर","reg":"672","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9754007289","em":"societybendri@gmail.com","mem":1118,"ay":"2025","id":"C220010012238","ac":"124005042799","qtl":"33454.00"},{"sr":91,"br":"अभनपुर","n":"अभनपुर (ABHANPUR)","hi":"अभनपुर","b":"अभनपुर","reg":"501","rdt":"1930-02-12","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"7000481006","em":"societyabhanpur@gmail.com","mem":2120,"ay":"2025","id":"C220010038184","ac":"124000198071","qtl":"71912.00"},{"sr":92,"br":"अभनपुर","n":"नाहना चण्डी (CHANDI)","hi":"नाहना चण्डी","b":"अभनपुर","reg":"667","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9755130005","em":"societychandi667@gmail.com","mem":631,"ay":"2025","id":"C220010013085","ac":"124005042993","qtl":"52760.80"},{"sr":93,"br":"अभनपुर","n":"संकरी (SAKARI)","hi":"संकरी","b":"अभनपुर","reg":"668","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"7869654469","em":"societysankari668@gmail.com","mem":1209,"ay":"2025","id":"C220010012979","ac":"124005043066","qtl":"52142.80"},{"sr":94,"br":"खोरपा","n":"खिलौरा (KHILORA)","hi":"खिलौरा","b":"अभनपुर","reg":"124","rdt":"1914-06-27","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"8959481276","em":"khilora124@gmail.com","mem":3242,"ay":"2025","id":"C220010040656","ac":"124000201642","qtl":"29399.20"},{"sr":95,"br":"खोरपा","n":"रवेली (RAVELI)","hi":"रवेली","b":"अभनपुर","reg":"244","rdt":"1919-06-28","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9755337628","em":"raveli244@gmail.com","mem":1239,"ay":"2025","id":"C220010002005","ac":"124000201664","qtl":"56591.60"},{"sr":96,"br":"खोरपा","n":"परसदा (PARSADA)","hi":"परसदा","b":"अभनपुर","reg":"673","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"7566221847","em":"parsada673@gmail.com","mem":1420,"ay":"2025","id":"C220010012123","ac":"124005049943","qtl":"48516.00"},{"sr":97,"br":"खोरपा","n":"टिकारी (TEKARI)","hi":"टिकारी","b":"अभनपुर","reg":"245","rdt":"1919-05-25","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9981588014","em":"tekari245@gmail.com","mem":2080,"ay":"2025","id":"C220010040427","ac":"124000201675","qtl":"61473.20"},{"sr":98,"br":"खोरपा","n":"खोरपा (KHORPA)","hi":"खोरपा","b":"अभनपुर","reg":"728","rdt":"1939-02-28","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9009136151","em":"khorpa728@gmail.com","mem":1888,"ay":"2025","id":"C220010036957","ac":"124000201711","qtl":"38515.20"},{"sr":99,"br":"खोरपा","n":"भरेंगा (BHARENGA)","hi":"भरेंगा","b":"अभनपुर","reg":"1079","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9827229991","em":"pacsbharenga1079@gmail.com","mem":0,"ay":"2025","id":"C220010970945","ac":"124011963371","qtl":"37000.00"},{"sr":100,"br":"खोरपा","n":"सारखी (SARKHI)","hi":"सारखी","b":"अभनपुर","reg":"669","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9977197753","em":"sarkhi669@gmail.com","mem":1656,"ay":"2025","id":"C220010023097","ac":"124005049998","qtl":"55775.60"},{"sr":101,"br":"खोरपा","n":"ढोंढरा (DHONDRA)","hi":"ढोंढरा","b":"अभनपुर","reg":"413","rdt":"1958-06-19","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"8817297571","em":"dhondra413@gmail.com","mem":1229,"ay":"2025","id":"C220010039916","ac":"124000201697","qtl":"42578.40"},{"sr":102,"br":"नवापारा","n":"पोंड़ (POND)","hi":"पोंड़","b":"अभनपुर","reg":"657","rdt":"1938-04-20","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"6268251146","em":"samitipond657@gmail.com","mem":1662,"ay":"2025","id":"C220010002227","ac":"124000206549","qtl":"73376.40"},{"sr":103,"br":"नवापारा","n":"सुन्दरकेरा (SUNDERKERA)","hi":"सुन्दरकेरा","b":"अभनपुर","reg":"626","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9753969618","em":"sunderkera626@gmail.com","mem":2250,"ay":"2025","id":"C220010012792","ac":"124005051033","qtl":"76697.20"},{"sr":104,"br":"नवापारा","n":"कठिया (KATHIYA)","hi":"कठिया","b":"अभनपुर","reg":"972","rdt":"1959-12-21","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9617828262","em":"kathiyasoc972@gmail.com","mem":1375,"ay":"2025","id":"C220010002505","ac":"124000206550","qtl":"45478.40"},{"sr":105,"br":"नवापारा","n":"बंजारी (BANJARI)","hi":"बंजारी","b":"अभनपुर","reg":"670","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"8224095529","em":"banjarisoc670@gmail.com","mem":1344,"ay":"2025","id":"C220010011857","ac":"124005050595","qtl":"36600.00"},{"sr":106,"br":"नवापारा","n":"तामासिवनी (TAMASEONI)","hi":"तामासिवनी","b":"अभनपुर","reg":"1685","rdt":"1959-12-31","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"8435129035","em":"tamaseoniesociety1685@gmail.com","mem":1278,"ay":"2025","id":"C220010002965","ac":"124000206561","qtl":"57697.20"},{"sr":107,"br":"नवापारा","n":"तोरला (TORLA)","hi":"तोरला","b":"अभनपुर","reg":"627","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9669703485","em":"samititorla627@gmail.com","mem":1208,"ay":"2022","id":"C220010011697","ac":"124005050641","qtl":"50908.00"},{"sr":108,"br":"नवापारा","n":"चापाझर (CHAPAJHER)","hi":"चापाझर","b":"अभनपुर","reg":"1690","rdt":"1959-12-31","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493885","mob":"9753560066","em":"chapajhersociety1690@gmail.com","mem":1246,"ay":"2025","id":"C220010001969","ac":"124000206572","qtl":"50612.00"},{"sr":109,"br":"नवापारा","n":"टीला (TILA)","hi":"टीला","b":"अभनपुर","reg":"625","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9669460297","em":"societyteela625@gmail.com","mem":1419,"ay":"2025","id":"C220010017109","ac":"124005051431","qtl":"57168.00"},{"sr":110,"br":"नवापारा","n":"नवापारा (NAWAPARA)","hi":"नवापारा","b":"अभनपुर","reg":"742","rdt":"1959-02-16","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493881","mob":"9754732438","em":"nawaparasociety@gmail.com","mem":1674,"ay":"2025","id":"C220010038613","ac":"124000206481","qtl":"52686.00"},{"sr":111,"br":"नवापारा","n":"पटेवा (PATEWA)","hi":"पटेवा","b":"अभनपुर","reg":"630","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493885","mob":"7999337848","em":"patewasociety@gmail.com","mem":2416,"ay":"2025","id":"C220010022825","ac":"124005050685","qtl":"47946.40"},{"sr":112,"br":"नवापारा","n":"मानिकचौरी (MANIKCHAURI)","hi":"मानिकचौरी","b":"अभनपुर","reg":"816","rdt":"1957-11-18","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"8770021075","em":"manikchorisociety816@gmail.com","mem":3121,"ay":"2025","id":"C220010003337","ac":"124000206538","qtl":"44916.40"},{"sr":113,"br":"नवापारा","n":"हसदा (HASDA)","hi":"हसदा","b":"अभनपुर","reg":"1076","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9827229991","em":"pacshasda1076@gmail.com","mem":0,"ay":"2025","id":"C220010970929","ac":"124011871300","qtl":"45000.00"},{"sr":114,"br":"नवापारा","n":"जामगांव (JAMGAON)","hi":"जामगांव","b":"अभनपुर","reg":"628","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9575318082","em":"jamgav628@gmail.com","mem":2238,"ay":"2022","id":"C220010023581","ac":"124005050787","qtl":"35611.60"},{"sr":115,"br":"नवापारा","n":"उमरपोटी (UMARPOTI)","hi":"उमरपोटी","b":"अभनपुर","reg":"1078","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"9827229991","em":"pacsumarpoti1078@gmail.com","mem":0,"ay":"2025","id":"C220010970944","ac":"124011871297","qtl":"35000.00"},{"sr":116,"br":"नवापारा","n":"पिपरौद (PIPRAUD)","hi":"पिपरौद","b":"अभनपुर","reg":"629","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: अभनपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493661","mob":"6260486050","em":"piproud629@gmail.com","mem":1928,"ay":"2025","id":"C220010023764","ac":"124005050743","qtl":"57136.80"},{"sr":117,"br":"तिल्दा","n":"तिल्दा (TILDA)","hi":"तिल्दा","b":"तिल्दा","reg":"945","rdt":"1949-06-13","addr":"विकासखण्ड/ब्लॉक: रायपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493114","mob":"7828613929","em":"societytilda@gmail.com","mem":1994,"ay":"2025","id":"C220010002532","ac":"124000205896","qtl":"26846.80"},{"sr":118,"br":"तिल्दा","n":"तुलसी (TULSI)","hi":"तुलसी","b":"तिल्दा","reg":"1087","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493114","mob":"9329599994","em":"pacstulsi1087@gmail.com","mem":0,"ay":"2025","id":"C220010970961","ac":"124011870678","qtl":"26000.00"},{"sr":119,"br":"तिल्दा","n":"कठिया (KATHIYA)","hi":"कठिया","b":"तिल्दा","reg":"414","rdt":"1928-06-11","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493114","mob":"8889146280","em":"kathiya414@gmail.com","mem":1809,"ay":"2025","id":"C220010001155","ac":"124000205841","qtl":"57399.20"},{"sr":120,"br":"तिल्दा","n":"टण्डवा (TANDAWA)","hi":"टण्डवा","b":"तिल्दा","reg":"571","rdt":"1933-10-08","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493116","mob":"7697746031","em":"rajeshverma2294@gmail.com","mem":1630,"ay":"2025","id":"C220010045197","ac":"124000205852","qtl":"68169.20"},{"sr":121,"br":"तिल्दा","n":"छतौद (CHHATAUD)","hi":"छतौद","b":"तिल्दा","reg":"572","rdt":"1933-10-05","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493116","mob":"9977625578","em":"pacschhataud@gmail.com","mem":1140,"ay":"2025","id":"C220010045324","ac":"124000205863","qtl":"51392.00"},{"sr":122,"br":"तिल्दा","n":"तोहड़ा (TOHDA)","hi":"तोहड़ा","b":"तिल्दा","reg":"586","rdt":"1935-03-22","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493114","mob":"9753144649","em":"tohdasociety@gmail.com","mem":1387,"ay":"2025","id":"C220010039316","ac":"124000205874","qtl":"59868.00"},{"sr":123,"br":"तिल्दा","n":"सरफोंगा (SARFONGA)","hi":"सरफोंगा","b":"तिल्दा","reg":"758","rdt":"1960-08-25","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493195","mob":"9753388821","em":"devvermadd@gmail.com","mem":1517,"ay":"2025","id":"C220010045708","ac":"124000205885","qtl":"48532.80"},{"sr":124,"br":"तिल्दा","n":"मोहरेगा (MOHRENGA)","hi":"मोहरेगा","b":"तिल्दा","reg":"1391","rdt":"1954-04-30","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"7697250345","em":"mohrenga@rediffmail.com","mem":2354,"ay":"2025","id":"C220010045949","ac":"124000205910","qtl":"70936.40"},{"sr":125,"br":"तिल्दा","n":"चांपा (CHAMPA)","hi":"चांपा","b":"तिल्दा","reg":"1494","rdt":"1956-03-09","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493114","mob":"9165803671","em":"champasamiti1994@gmail.com","mem":1659,"ay":"2025","id":"C220010046214","ac":"124000205932","qtl":"53859.20"},{"sr":126,"br":"तिल्दा","n":"देवरी (DEORI)","hi":"देवरी","b":"तिल्दा","reg":"1503","rdt":"1956-10-05","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493114","mob":"9893368332","em":"rkdewangan9@gmail.com","mem":896,"ay":"2025","id":"C220010002657","ac":"124000205943","qtl":"38126.80"},{"sr":127,"br":"तिल्दा","n":"भिमभौरी (BHIMBHOURI)","hi":"भिमभौरी","b":"तिल्दा","reg":"633","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493114","mob":"9302656016","em":"pacsbhimbhouri@gmail.com","mem":668,"ay":"2025","id":"C220010013334","ac":"124005039231","qtl":"54364.40"},{"sr":128,"br":"तिल्दा","n":"बिलाडी (BILADI)","hi":"बिलाडी","b":"तिल्दा","reg":"1507","rdt":"1956-04-30","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493114","mob":"9300493400","em":"biladisociety1507@gmail.com","mem":2823,"ay":"2022","id":"C220010003020","ac":"124000205954","qtl":"47413.60"},{"sr":129,"br":"तिल्दा","n":"मोहगांव (MOHGAON)","hi":"मोहगांव","b":"तिल्दा","reg":"1089","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493114","mob":"9329599994","em":"pacsmohgaon1089@gmail.com","mem":0,"ay":"2025","id":"C220010970962","ac":"124011870690","qtl":"40000.00"},{"sr":130,"br":"तरपोंगी","n":"मोहदा (MOHDA)","hi":"मोहदा","b":"तिल्दा","reg":"950","rdt":"1949-07-25","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493221","mob":"7389146575","em":"samitimohda950@gmail.com","mem":1966,"ay":"2025","id":"C220010044894","ac":"124000205909","qtl":"65689.20"},{"sr":131,"br":"तरपोंगी","n":"खैरखूट (KHAIRKHOOT)","hi":"खैरखूट","b":"तिल्दा","reg":"632","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493221","mob":"9174796440","em":"kupeshwer2014@gmail.com","mem":1545,"ay":"2025","id":"C220010001755","ac":"124005039402","qtl":"70080.00"},{"sr":132,"br":"तरपोंगी","n":"सरोरा (SARORA)","hi":"सरोरा","b":"तिल्दा","reg":"1490","rdt":"1956-03-09","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493114","mob":"9754775995","em":"sarorasamiti14902020@gmail.com","mem":1979,"ay":"2025","id":"C220010002608","ac":"124000205921","qtl":"40536.40"},{"sr":133,"br":"तरपोंगी","n":"भुरसुदा (BHURSUDA)","hi":"भुरसुदा","b":"तिल्दा","reg":"1084","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493114","mob":"9329599994","em":"pacsbhursuda1084@gmail.com","mem":0,"ay":"2025","id":"C220010970958","ac":"124010902715","qtl":"39000.00"},{"sr":134,"br":"तरपोंगी","n":"सांकरा (SANKARA)","hi":"सांकरा","b":"तिल्दा","reg":"1548","rdt":"1956-03-19","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493116","mob":"7869254507","em":"pacssankara1548@gmail.com","mem":2192,"ay":"2025","id":"C220010044564","ac":"124000205965","qtl":"42945.60"},{"sr":135,"br":"तरपोंगी","n":"भूमिया (BHUMIYA)","hi":"भूमिया","b":"तिल्दा","reg":"1085","rdt":"2025-10-17","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493114","mob":"9329599994","em":"pacsbhumiya1085@gmail.com","mem":0,"ay":"2025","id":"C220010970959","ac":"124010902680","qtl":"42000.00"},{"sr":136,"br":"खरोरा","n":"बेल्दारसिवनी (BELDARSIVNI)","hi":"बेल्दारसिवनी","b":"तिल्दा","reg":"570","rdt":"1952-06-19","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9977716864","em":"kbeldarsivni570@gmail.com","mem":1857,"ay":"2025","id":"C220010003570","ac":"624012001102","qtl":"60641.60"},{"sr":137,"br":"खरोरा","n":"बुडेरा (BUDERA)","hi":"बुडेरा","b":"तिल्दा","reg":"634","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9977582008","em":"kbudera634@gmail.com","mem":1328,"ay":"2025","id":"C220010016947","ac":"124005040940","qtl":"39566.40"},{"sr":138,"br":"खरोरा","n":"कुम्हारी (KUMHARI)","hi":"कुम्हारी","b":"तिल्दा","reg":"615","rdt":"1954-09-14","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9754983644","em":"Kkumhari615@gmail.com","mem":1488,"ay":"2025","id":"C220010001868","ac":"624012001077","qtl":"48920.40"},{"sr":139,"br":"खरोरा","n":"बंगोली (BANGOLI)","hi":"बंगोली","b":"तिल्दा","reg":"635","rdt":"1967-02-06","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9977377349","em":"kbangoli635@gmail.com","mem":998,"ay":"2025","id":"C220010002960","ac":"624012001044","qtl":"35998.80"},{"sr":140,"br":"खरोरा","n":"पंचरी (PACHRI)","hi":"पंचरी","b":"तिल्दा","reg":"658","rdt":"1956-09-14","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9165349456","em":"kpachari658@gmail.com","mem":1058,"ay":"2025","id":"C220010002633","ac":"624012001022","qtl":"51708.40"},{"sr":141,"br":"खरोरा","n":"छडिया (CHADIYA)","hi":"छडिया","b":"तिल्दा","reg":"641","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9754983661","em":"kchhadia641@gmail.com","mem":1067,"ay":"2025","id":"C220010023337","ac":"124005041014","qtl":"41667.60"},{"sr":142,"br":"खरोरा","n":"बुड़ेनी (BUDENI)","hi":"बुड़ेनी","b":"तिल्दा","reg":"911","rdt":"1964-11-09","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9826192463","em":"Kbudeni911@gmail.com","mem":1100,"ay":"2025","id":"C220010002571","ac":"624012001011","qtl":"60873.20"},{"sr":143,"br":"खरोरा","n":"कनकी (KANKI)","hi":"कनकी","b":"तिल्दा","reg":"964","rdt":"1949-12-13","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9009449810","em":"kkanki964@gmail.com","mem":1294,"ay":"2025","id":"C220010001284","ac":"624012000981","qtl":"62772.80"},{"sr":144,"br":"खरोरा","n":"फरहदा (PHARHADA)","hi":"फरहदा","b":"तिल्दा","reg":"1556","rdt":"1956-09-14","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9424239342","em":"kpharhada@gmail.com","mem":1533,"ay":"2025","id":"C220010002443","ac":"624012000958","qtl":"61038.80"},{"sr":145,"br":"खरोरा","n":"खरोरा (KHARORA)","hi":"खरोरा","b":"तिल्दा","reg":"1738","rdt":"1954-09-14","addr":"विकासखण्ड/ब्लॉक: रायपुर, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9165912456","em":"kkharora1738@gmail.com","mem":989,"ay":"2025","id":"C220010003263","ac":"624012000947","qtl":"46047.60"},{"sr":146,"br":"खरोरा","n":"मांठ (MATH)","hi":"मांठ","b":"तिल्दा","reg":"636","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"7987549152","em":"kmath636@gmail.com","mem":1043,"ay":"2025","id":"C220010017315","ac":"124005041036","qtl":"36026.00"},{"sr":147,"br":"खरोरा","n":"अडसेना (ADSENA)","hi":"अडसेना","b":"तिल्दा","reg":"638","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9753941709","em":"kadsena638@gmail.com","mem":1211,"ay":"2025","id":"C220010024410","ac":"124005040995","qtl":"47148.80"},{"sr":148,"br":"खरोरा","n":"गनियारी (GANIYARI)","hi":"गनियारी","b":"तिल्दा","reg":"1829","rdt":"1962-04-20","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"8458917269","em":"ganiyarisamiti1829@gmail.com","mem":967,"ay":"2025","id":"C220010002990","ac":"624012000936","qtl":"33332.40"},{"sr":149,"br":"खरोरा","n":"असौदा (ASOUDA)","hi":"असौदा","b":"तिल्दा","reg":"637","rdt":"2020-11-09","addr":"विकासखण्ड/ब्लॉक: तिल्दा, जिला: रायपुर (छ.ग.), पिनकोड: 493225","mob":"9977814781","em":"kasaunda637@gmail.com","mem":894,"ay":"2025","id":"C220010001760","ac":"124005040973","qtl":"39354.40"}];
+const BRANCHES=[...new Set(PACS_MASTER.map(p=>p.br))];
+const DEFAULT_OFFICERS=[{"name":"श्रीमती पूर्णिमा सिंह, उप आयुक्त","mobile":"8889882345","pin":"4821"},{"name":"श्री विनय कश्यप, सहायक आयुक्त","mobile":"8435330008","pin":"7394"},{"name":"श्री मनोज कुमार पाल, अंकेक्षण अधिकारी","mobile":"9425559227","pin":"5168"},{"name":"श्री पी.सी. ध्रुव, अंकेक्षण अधिकारी","mobile":"9826554758","pin":"2947"},{"name":"श्री देवाशीष दास बिश्वास, अंकेक्षण अधिकारी","mobile":"7587402279","pin":"8613"},{"name":"श्रीमती राजकुमारी रावलानी, वरिष्ठ सहकारी निरीक्षक","mobile":"9425542501","pin":"3759"},{"name":"श्रीमती कीर्ति नायक, वरिष्ठ सहकारी निरीक्षक","mobile":"7415590300","pin":"6428"},{"name":"श्रीमती निधि पाण्डे, वरिष्ठ सहकारी निरीक्षक","mobile":"7415252718","pin":"9154"},{"name":"श्रीमती आकांक्षा उईके, वरिष्ठ सहकारी निरीक्षक","mobile":"8527734004","pin":"2583"},{"name":"श्री मनोहर लाल अनंत, वरिष्ठ सहकारी निरीक्षक","mobile":"9753165036","pin":"7846"},{"name":"श्री रितेश तांडी, वरिष्ठ सहकारी निरीक्षक","mobile":"9301713608","pin":"4392"},{"name":"श्रीमती रश्मि नेताम, वरिष्ठ सहकारी निरीक्षक","mobile":"9575754822","pin":"6175"},{"name":"श्री अरविन्द गोयल, वरिष्ठ सहकारी निरीक्षक","mobile":"9425519052","pin":"8931"},{"name":"श्री आशीष गोलछा, वरिष्ठ सहकारी निरीक्षक","mobile":"9993682333","pin":"5462"},{"name":"श्री संजय नामपल्लीवार, सहकारी निरीक्षक","mobile":"7898967707","pin":"3287"},{"name":"श्री लाल बहादुर शर्मा, सहकारी निरीक्षक","mobile":"9977270216","pin":"7619"},{"name":"श्रीमती प्रियंका कोशले, सहकारी निरीक्षक","mobile":"9131362143","pin":"4953"},{"name":"श्री अभिषेक कुमार सिन्हा, सहकारी निरीक्षक","mobile":"9131210518","pin":"8274"},{"name":"श्री सत्येन्द्र देवांगन, सहकारी निरीक्षक","mobile":"7000886731","pin":"6538"},{"name":"सुश्री मोनिका वर्मा, सहकारी निरीक्षक","mobile":"7223911461","pin":"9316"},{"name":"श्रीमती खुशबु साहू, सहकारी निरीक्षक","mobile":"9039495018","pin":"2749"},{"name":"सुश्री लोकश्री श्रीवास, सहकारी निरीक्षक","mobile":"9407713891","pin":"5892"},{"name":"श्री सुमीत डडसेना आरंग, सहकारिता विस्तार अधिकारी","mobile":"9826188262","pin":"7145"},{"name":"श्री शशांक बल्लेवार, तिल्दा, सहकारिता विस्तार अधिकारी","mobile":"9329599994","pin":"3964"},{"name":"श्री अशोक साहू, अभनपुर, सहकारिता विस्तार अधिकारी","mobile":"9827229991","pin":"8527"}];
+
+const PARTS=[
+ "सामान्य जानकारी",
+ "अभिलेख व स्टाफ",
+ "ऋण, निधि व संपत्ति",
+ "स्कंध व उपार्जन",
+ "सहायता व अमानत",
+ "लाभ-हानि व वसूली",
+ "नियंत्रण व निष्कर्ष"
+];
+const YN=["हाँ","नहीं"];
+const YNA=["हाँ","नहीं","आंशिक रूप से"];
+const GRADES=["A - उत्तम (Good)","B - संतोषजनक (Normal)","C - सुधारात्मक / गंभीर (Gambhir)","D - अनियमितता / अतिगंभीर (Atigambhir)"];
+const PACS_ACTS=["अल्पकालीन / मध्यकालीन ऋण","खाद-बीज वितरण","धान उपार्जन (MSP)","पी.डी.एस. (राशन) दुकान","कॉमन सर्विस सेंटर (CSC) / Micro ATM","जन औषधि केंद्र","कस्टम हायरिंग सेंटर","अन्य बहुउद्देशीय गतिविधियाँ"];
+
+const Q=[
+ // भाग 1: सामान्य एवं संगठनात्मक जानकारी (Q1-Q9)
+ {k:"officer",p:0,t:"t",l:"निरीक्षणकर्ता अधिकारी का नाम एवं पदनाम"},
+ {k:"mobile",p:0,t:"m",l:"निरीक्षणकर्ता अधिकारी का मोबाइल नंबर"},
+ {k:"when",p:0,t:"d",l:"निरीक्षण दिनांक एवं समय (स्वतः लॉक)"},
+ {k:"prev_insp",p:0,t:"dt",l:"पिछले निरीक्षण का दिनांक",opt:1},
+ {k:"branch",p:0,t:"t",l:"1. शाखा का नाम (DCCB Branch)"},
+ {k:"samiti",p:0,t:"t",l:"PACS समिति का नाम"},
+ {k:"block",p:0,t:"t",l:"विकासखण्ड / ब्लॉक"},
+ {k:"gps",p:0,t:"g",l:"समिति कार्यालय का जियो-टैग्ड लोकेशन (GPS)"},
+ {k:"address",p:0,t:"a",l:"1.1 संस्था का पूरा नाम व पता"},
+ {k:"soc_contact",p:0,t:"t",l:"1.2 संस्था का मोबाइल नंबर एवं ई-मेल आईडी",opt:1},
+ {k:"regno",p:0,t:"t",l:"2. पंजीयन क्रमांक"},
+ {k:"regdate",p:0,t:"dt",l:"2.1 पंजीयन दिनांक"},
+ {k:"mem_grid",p:0,t:"a",l:"3. सदस्यता विवरण (सामान्य / अ.जा. / अ.ज.जा. / अ.पि.वर्ग — पुरुष, महिला, संस्थागत व कुल योग)"},
+ {k:"farm_fam",p:0,t:"n",l:"3.1 कार्यक्षेत्र में निवासरत कुल कृषक परिवारों की संख्या"},
+ {k:"mem_act",p:0,t:"t",l:"3.2 कुल सदस्यों में सक्रिय (ऋणी) एवं निष्क्रिय (अऋणी) सदस्यों की संख्या"},
+ {k:"mem_reg_ok",p:0,t:"r",l:"3.3 क्या सदस्यता पंजी विधिवत संधारित है एवं सदस्यों का e-KYC / आधार सीडिंग पूर्ण है?",o:YNA},
+ {k:"mem_reg_rem",p:0,t:"a",l:"e-KYC / आधार सीडिंग / पंजी में शेष या कमी का विवरण",hide:a=>a.mem_reg_ok==="हाँ"},
+ {k:"villages",p:0,t:"a",l:"4. कार्यक्षेत्र के ग्रामों के नाम (कुल संख्या सहित)"},
+ {k:"chair",p:0,t:"a",l:"5. अध्यक्ष का नाम, मोबाइल एवं कार्यशीलता स्थिति"},
+ {k:"mc_members",p:0,t:"a",l:"5.1 प्रबंधकारिणी के अन्य सदस्यों का विवरण (कुल संख्या, वर्गवार स्थिति व मोबाइल)",opt:1},
+ {k:"mc_reps",p:0,t:"t",l:"5.2 अन्य संस्थाओं में प्रतिनिधि (1 से 4 तक के नाम)",opt:1},
+ {k:"manager",p:0,t:"a",l:"5.3 समिति प्रबंधक का नाम, मोबाइल एवं पद स्थिति"},
+ {k:"elec_dt",p:0,t:"dt",l:"6. प्रबंधकारिणी कमेटी का निर्वाचन दिनांक",opt:1},
+ {k:"term_end",p:0,t:"dt",l:"6.1 कार्यकाल समाप्ति दिनांक",opt:1},
+ {k:"audit_st",p:0,t:"t",l:"7. अंकेक्षण (Audit) स्थिति — अंतिम अंकेक्षित वर्ष एवं अंकेक्षण वर्ग (A/B/C/D)"},
+ {k:"auth_cap",p:0,t:"n",dec:1,l:"8. अधिकृत अंश पूंजी (₹)"},
+ {k:"paid_cap",p:0,t:"t",l:"8.1 अदा (Paid-up) अंशपूंजी — शासकीय व सदस्य अंशपूंजी पृथक दर्शाएँ"},
+ {k:"share_reg",p:0,t:"r",l:"8.2 क्या हिस्सा पंजी तैयार है एवं सदस्यों को हिस्सा प्रमाण पत्र जारी किया गया है?",o:YN},
+ {k:"share_rem",p:0,t:"a",l:"हिस्सा प्रमाण पत्र जारी न होने का कारण / लंबित संख्या",hide:a=>a.share_reg==="हाँ"},
+ {k:"activities",p:0,t:"c",l:"9. संस्था द्वारा संचालित प्रमुख कार्य / गतिविधियाँ",o:PACS_ACTS},
+
+ // भाग 2: अभिलेख संधारण, स्टाफ एवं बैठकें (Q10-Q13)
+ {k:"fin_rec_ok",p:1,t:"r",l:"10(अ). क्या वित्तीय अभिलेख (कैशबुक, जनरल/व्यक्तिगत लेजर) अद्यतन हैं?",o:YNA},
+ {k:"fin_rec_rem",p:1,t:"a",l:"वित्तीय अभिलेख अपूर्ण/अद्यतन न होने का विवरण",hide:a=>a.fin_rec_ok==="हाँ"},
+ {k:"oth_rec_ok",p:1,t:"r",l:"10(ब). क्या अन्य पंजियाँ (स्कंध, वितरण, कार्यवाही, डेड स्टॉक पंजी) अद्यतन हैं?",o:YNA},
+ {k:"oth_rec_rem",p:1,t:"a",l:"अन्य पंजियों में पाई गई कमी का विवरण",hide:a=>a.oth_rec_ok==="हाँ"},
+ {k:"erp_ok",p:1,t:"r",l:"10(स). पैक्स कम्प्यूटरीकरण (ERP): क्या दैनिक लेनदेन ऑनलाइन दर्ज हैं एवं मैनुअल व ऑनलाइन रिकॉर्ड का मिलान है?",o:YNA},
+ {k:"erp_rem",p:1,t:"a",l:"ERP / ऑनलाइन एवं मैनुअल मिलान में अंतर या समस्या का विवरण",hide:a=>a.erp_ok==="हाँ"},
+ {k:"staff_list",p:1,t:"a",l:"11. संस्था में कार्यरत कर्मचारियों का विवरण (नाम, पद, नियुक्ति वर्ष, योग्यता व वेतनमान)"},
+ {k:"staff_bond",p:1,t:"r",l:"11.1 क्या कर्मचारियों से नियमानुसार अमानत राशि (Security Deposit / Fidelity Bond) ली गई है?",o:YN},
+ {k:"staff_bond_rem",p:1,t:"a",l:"अमानत राशि / बॉन्ड न लेने का कारण",hide:a=>a.staff_bond==="हाँ"},
+ {k:"bod_meet",p:1,t:"t",l:"12. वर्ष में संचालक मण्डल की आयोजित बैठकों की संख्या व कोरम स्थिति"},
+ {k:"agm_ok",p:1,t:"r",l:"13. क्या वार्षिक आमसभा (AGM) समय पर आयोजित की गई है?",o:YN},
+ {k:"agm_det",p:1,t:"t",l:"AGM दिनांक एवं उपस्थित सदस्यों की संख्या (या न होने का कारण)"},
+
+ // भाग 3: ऋण नीति, निधियाँ, संपत्ति एवं वैधानिक अनुपालन (Q14-Q18)
+ {k:"kcc_ok",p:2,t:"r",l:"14. क्या ऋण नीति के अनुसार वितरण एवं 100% KCC / RuPay कार्ड वितरण व सक्रियण हुआ है?",o:YNA},
+ {k:"kcc_rem",p:2,t:"a",l:"KCC / RuPay कार्ड वितरण या ऋण नीति में कमी/त्रुटि का उल्लेख",hide:a=>a.kcc_ok==="हाँ"},
+ {k:"funds_ok",p:2,t:"r",l:"15. क्या धारा 43 एवं 44 के अनुरूप रिजर्व व अन्य वैधानिक निधियों का निर्माण किया गया है?",o:YNA},
+ {k:"funds_det",p:2,t:"a",l:"निधियों की राशि (रिजर्व, पूंजी, रिस्क, कृषि ऋण स्थायीकरण, लाभांश, कॉमन गुड, बिल्डिंग, अशोध्य ऋण निधि)"},
+ {k:"borrowings",p:2,t:"a",l:"16. दिगर संस्था / बैंकों (DCCB / NABARD / अन्य) से लिए गए उधार / अमानत पर टीप"},
+ {k:"godown_cap",p:2,t:"t",l:"17.1 भूमि / भवन क्षेत्रफल एवं गोदाम की भंडारण क्षमता (मीट्रिक टन में)"},
+ {k:"asset_book",p:2,t:"n",dec:1,l:"17.2 रिकॉर्ड के अनुसार अचल संपत्ति का मूल्य (₹)",opt:1},
+ {k:"asset_mkt",p:2,t:"n",dec:1,l:"17.3 अनुमानित बाजार मूल्य (₹)",opt:1},
+ {k:"mutation_ins",p:2,t:"r",l:"17.4 क्या अचल संपत्तियों का नामांतरण (Mutation) संस्था के नाम पर है एवं बीमा कराया गया है?",o:YNA},
+ {k:"mutation_rem",p:2,t:"a",l:"नामांतरण या बीमा शेष होने का विवरण",hide:a=>a.mutation_ins==="हाँ"},
+ {k:"audit_obj_ok",p:2,t:"r",l:"18. क्या पूर्व अंकेक्षण आक्षेपों एवं पूर्व निरीक्षण टीपों का पूर्ण पालन प्रतिवेदन प्रस्तुत है?",o:YNA},
+ {k:"audit_obj_rem",p:2,t:"a",l:"लंबित आक्षेपों / अपालन का स्पष्ट विवरण",hide:a=>a.audit_obj_ok==="हाँ"},
+
+ // भाग 4: स्कंध सत्यापन एवं समर्थन मूल्य पर उपार्जन (Q19-Q22)
+ {k:"stock_diff",p:3,t:"r",l:"19. खाद, बीज, कीटनाशक व PDS स्कंध भौतिक सत्यापन: क्या पंजी शेष व भौतिक मात्रा में कोई अंतर/कमी पाई गई?",o:YN},
+ {k:"stock_det",p:3,t:"a",l:"खाद/बीज (यूरिया, SSP, DAP, MOP, NPK, बीज, PDS) स्कंध अंतर की मात्रा एवं मूल्य (₹) का विवरण",hide:a=>a.stock_diff==="नहीं"},
+ {k:"pos_ok",p:3,t:"r",l:"19.1 क्या उर्वरक विक्रय POS मशीन से हो रहा है एवं POS स्टॉक व भौतिक स्टॉक में समानता है?",o:YN},
+ {k:"pos_rem",p:3,t:"a",l:"POS एवं भौतिक स्टॉक में अंतर होने का कारण/विवरण",hide:a=>a.pos_ok==="हाँ"},
+ {k:"msp_proc",p:3,t:"a",l:"20(1). MSP धान / अन्य फसल उपार्जन, परिदान, शेष स्कंध एवं सूखत (मोटा, सरना, पतला, अन्य - बोरा/क्विंटल में)"},
+ {k:"dmo_diff",p:3,t:"r",l:"20(2). क्या DMO मिलान पत्रक के अनुसार उपार्जन/प्रदाय में कोई कमी या बेशी है?",o:YN},
+ {k:"dmo_rem",p:3,t:"a",l:"DMO मिलान पत्रक अनुसार कमी/बेशी का विवरण",hide:a=>a.dmo_diff==="नहीं"},
+ {k:"paddy_comm",p:3,t:"n",dec:1,l:"20(3). वर्ष में प्राप्त धान कमीशन की राशि (₹)"},
+ {k:"inc_exp",p:3,t:"n",dec:1,l:"20(4). वर्ष में प्राप्त प्रासंगिक व्यय (Incidental Expenses) की राशि (₹)"},
+ {k:"prev_comm_due",p:3,t:"r",l:"20(5). क्या गतवर्ष का कमीशन / सुरक्षा व्यय की लेनदारी शेष है?",o:YN},
+ {k:"prev_comm_det",p:3,t:"a",l:"गतवर्ष शेष कमीशन / सुरक्षा व्यय लेनदारी का विवरण",hide:a=>a.prev_comm_due==="नहीं"},
+ {k:"bardana_ok",p:3,t:"r",l:"20(6). क्या बारदाना (नया एवं पुराना) लेखा व भौतिक सत्यापन में मिलान सही है?",o:YN},
+ {k:"bardana_rem",p:3,t:"a",l:"बारदाना मिलान में अंतर/कमी का विवरण",hide:a=>a.bardana_ok==="हाँ"},
+ {k:"farmer_pay",p:3,t:"a",l:"21. कृषकों को भुगतान एवं धान लिंकिंग के आधार पर वसूली की जानकारी"},
+ {k:"permit_adj",p:3,t:"a",l:"22. खाद परमिट समायोजन / धान लिंकिंग समायोजन की स्थिति पर टीप"},
+
+ // भाग 5: शासकीय सहायता, अमानत (बचत बैंक) एवं व्यय अनुपात (Q23-Q25)
+ {k:"govt_share",p:4,t:"a",l:"23.1 शासकीय अंशपूंजी धनवेष्टन एवं वापसी का विवरण",opt:1},
+ {k:"int_subv",p:4,t:"a",l:"23.2 वर्ष में प्राप्त ब्याज अनुदान (Interest Subvention) एवं समायोजन का विवरण"},
+ {k:"int_subv_due",p:4,t:"r",l:"23.3 क्या ब्याज अनुदान समायोजन हेतु शेष है?",o:YN},
+ {k:"int_subv_det",p:4,t:"a",l:"शेष ब्याज अनुदान की राशि, अवधि एवं कृषक संख्या",hide:a=>a.int_subv_due==="नहीं"},
+ {k:"dep_match",p:4,t:"r",l:"24.1 अमानत / बचत बैंक: क्या सदस्य देनदारियाँ व बैंक विनियोजन (FD/बचत/नगद) का मिलान सही है?",o:YN},
+ {k:"dep_det",p:4,t:"a",l:"सदस्य अमानत (सेविंग/FD/RD) vs बैंक FD/बचत शेष एवं असंतुलन का विवरण"},
+ {k:"passbook_ok",p:4,t:"r",l:"24.2 क्या बैंक पासबुक एवं चेकबुक अद्यतन संधारित है एवं खाते की राशि का मिलान है?",o:YN},
+ {k:"passbook_rem",p:4,t:"a",l:"बैंक खाते में वर्तमान शेष व अंतर होने पर टीप",hide:a=>a.passbook_ok==="हाँ"},
+ {k:"est_cost",p:4,t:"a",l:"25. विगत 3 वर्षों की स्थापना एवं प्रबंधकीय लागत (% सकल आय व कार्यशील पूंजी सहित)"},
+
+ // भाग 6: लाभ-हानि, ऋण असंतुलन एवं वसूली (Q26-Q28)
+ {k:"pl_3yr",p:5,t:"a",l:"26. विगत 3 वर्षों का व्यापारिक, शुद्ध एवं संचित लाभ / हानि का विवरण"},
+ {k:"imbalance_yn",p:5,t:"r",l:"27. क्या सेन्ट्रल बैंक ऋण शेष एवं सदस्यों पर ऋण शेष में असंतुलन (Imbalance) है?",o:YN},
+ {k:"imbalance_det",p:5,t:"a",l:"ऋण असंतुलन (अल्पकालीन / मध्यकालीन / दीर्घकालीन) मूलधन व ब्याज अंतर राशि (₹)",hide:a=>a.imbalance_yn==="नहीं"},
+ {k:"rec_3yr",p:5,t:"a",l:"28(1). विगत 3 वर्षों की साख सीमा, मांग (Demand), वसूली (Collection), बकाया एवं वसूली %"},
+ {k:"overdue_det",p:5,t:"t",l:"28(2). कालातीत ऋण (Overdue Loan) — कृषक संख्या एवं राशि (₹)"},
+ {k:"npa_det",p:5,t:"t",l:"28(3). 3 वर्षों से अधिक बकाया (NPA / पार-3) — कृषक संख्या एवं राशि (₹)"},
+ {k:"award_yn",p:5,t:"r",l:"28(4). क्या कालातीत/NPA ऋणों पर अवार्ड (Award) / कुर्की कार्यवाही की गई है?",o:YN},
+ {k:"award_det",p:5,t:"t",l:"अवार्ड / कुर्की कार्यवाही की संख्या एवं राशि (₹)",hide:a=>a.award_yn==="नहीं"},
+
+ // भाग 7: विनियोजन, आंतरिक नियंत्रण, नगद सिलक एवं निष्कर्ष (Q29-Q32)
+ {k:"inv_det",p:6,t:"a",l:"29. रिजर्व फण्ड व अन्य फण्डों के विरुद्ध किया गया विनियोजन (बैंक नाम, FD क्र., परिपक्वता दिनांक, राशि व ब्याज)"},
+ {k:"ctrl_tax_ok",p:6,t:"r",l:"30. क्या आंतरिक नियंत्रण, वैधानिक कर अनुपालन (GST, TDS, ITR) व हाउस कीपिंग संतोषजनक है?",o:YNA},
+ {k:"ctrl_tax_rem",p:6,t:"a",l:"आंतरिक नियंत्रण / कर अनुपालन / साफ-सफाई में कमी का विवरण",hide:a=>a.ctrl_tax_ok==="हाँ"},
+ {k:"cash_ins_ok",p:6,t:"r",l:"31.1 क्या नगद सिलक सीमा निर्धारित है एवं Cash-in-Safe / Transit बीमा कराया गया है?",o:YN},
+ {k:"cash_ins_det",p:6,t:"t",l:"31.2 बीमा प्रमाण पत्र का विवरण एवं वैधता अवधि (या बीमा न होने का कारण)"},
+ {k:"cash_bal",p:6,t:"t",l:"31.3 भौतिक नगद सिलक सत्यापन: कैशबुक अनुसार राशि vs भौतिक प्राप्त राशि (₹)"},
+ {k:"irreg_yn",p:6,t:"r",l:"32.1 क्या निरीक्षण में अधिनियम/नियम/उपनियम का उल्लंघन या वित्तीय अनियमितता पाई गई?",o:YN},
+ {k:"irreg_rem",p:6,t:"a",l:"32.2 पाई गई कमी, अनियमितता एवं समय-सीमा सहित सुधारात्मक निर्देश",hide:a=>a.irreg_yn==="नहीं"},
+ {k:"final",p:6,t:"r",l:"निरीक्षण का अंतिम निष्कर्ष / ग्रेड (Final Grade)",o:GRADES},
+ {k:"photos",p:6,t:"ph",l:"समिति कार्यालय / स्टॉक / निरीक्षण की फोटो (अधिकतम 2)",opt:1},
+ {k:"remarks",p:6,t:"a",l:"अन्य विशेष टीप / अनुशंसा",opt:1}
+];
+
+const DEPS=new Set([
+ "mem_reg_ok","share_reg","fin_rec_ok","oth_rec_ok","erp_ok","staff_bond","agm_ok",
+ "kcc_ok","funds_ok","mutation_ins","audit_obj_ok","stock_diff","pos_ok","dmo_diff",
+ "prev_comm_due","bardana_ok","int_subv_due","dep_match","passbook_ok","imbalance_yn",
+ "award_yn","ctrl_tax_ok","cash_ins_ok","irreg_yn"
+]);
+
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+function hkey(s){s=String(s||"").toLowerCase().replace(/[\s.,\-_/()]+/g,"");let h1=0x811c9dc5,h2=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1^=c;h1=Math.imul(h1,16777619)>>>0;h2=(Math.imul(h2,33)^c)>>>0}return "d60_"+h1.toString(36)+h2.toString(36)}
+const skey=(n,b)=>hkey(String(n||"")+"|"+String(b||""));
+const nowLocal=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const fmtN=n=>(+n||0).toLocaleString("en-IN");
+const fmtT=ts=>new Date(ts).toLocaleString("hi-IN",{dateStyle:"medium",timeStyle:"short"});
+const dkey=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let tmr;function toast(m,ms=3500){const t=$("#tt");t.textContent=m;t.hidden=false;clearTimeout(tmr);tmr=setTimeout(()=>t.hidden=true,ms)}
+const gradeIdx=r=>{const f=String(r.final||"");return f.startsWith("A")?1:f.startsWith("B")?2:f.startsWith("C")?3:f.startsWith("D")?4:0};
+
+let db=null,canView=false,isOwner=false,dbErr="";
+let pw="",pollT=null,flushing=false;
+let view=location.hash==="#dashboard"?"dash":"form",demo=false,unlocked=ss.get("d60_unl")==="1",dtab="an";
+let officersList=[...DEFAULT_OFFICERS];
+try{
+ const sv=localStorage.getItem("d60_officers_v1");
+ if(sv){const p=JSON.parse(sv);if(Array.isArray(p)&&p.length)officersList=p}
+}catch(e){}
+function saveOfficersLocal(){try{localStorage.setItem("d60_officers_v1",JSON.stringify(officersList))}catch(e){}}
+let loggedOfficer=ls.get("d60_logged_officer")||null;
+function setLoggedOfficer(o){
+ loggedOfficer=o;
+ if(o){ls.set("d60_logged_officer",o);ans.officer=o.name;if(o.mobile)ans.mobile=o.mobile}
+ else ls.del("d60_logged_officer");
+}
+
+let step=0,ans={},done=null,dup=null,draftAsk=null,busy=false;
+let rows=[],loaded=false;
+const F={branch:"",block:"",officer:"",grade:"",health:"",entry:"",preset:"all",from:"",to:"",q:"",page:0,sk:"ts",sd:-1};
+
+function route(v){view=v;try{history.replaceState(null,"",v==="dash"?"#dashboard":"#form")}catch(e){}render()}
+$("#t-form").onclick=()=>route("form");$("#t-dash").onclick=()=>route("dash");
+addEventListener("hashchange",()=>{view=location.hash==="#dashboard"?"dash":"form";render()});
+function render(){$("#t-dash").hidden=false;$("#t-form").className=view==="form"?"on":"";$("#t-dash").className=view==="dash"?"on":"";closeDrawer();view==="form"?renderForm():renderDash();scrollTo(0,0)}
+
+const DK="d60_draft_v1";
+let svT;function saveDraft(){clearTimeout(svT);svT=setTimeout(()=>{if(view!=="form"||done)return;try{collect()}catch(e){}ls.set(DK,{ans,step,ts:Date.now()})},500)}
+app.addEventListener("input",e=>{if(view==="form")saveDraft()});
+function draftText(d){const a=d.ans||{};return[a.samiti,a.branch].filter(Boolean).join(" — ")||"बिना नाम"}
+
+function getMyRows(){
+ if(!loggedOfficer)return[];
+ const nm=loggedOfficer.name.toLowerCase(),mob=String(loggedOfficer.mobile||"").trim(),shortNm=nm.split(",")[0].trim();
+ return (rows||[]).filter(r=>{const ro=String(r.officer||"").toLowerCase();return ro===nm||(shortNm&&ro.includes(shortNm))||(mob&&String(r.mobile||"").trim()===mob)}).sort((a,b)=>(b.ts||0)-(a.ts||0));
+}
+function openMySubmissions(){
+ const mine=getMyRows();
+ const listHtml=mine.length?mine.map((r,i)=>{
+  const c=gradeIdx(r);
+  return `<div class="pri" style="cursor:pointer" data-myopen="${esc(r.ref)}"><div style="min-width:0;flex:1"><div style="font-weight:700;font-size:13px">${i+1}. ${esc(r.samiti)}</div><div class="mu" style="font-size:11px;margin-top:2px">🏦 ${esc(r.branch||"—")} · ${esc(r.ref)} · ${fmtT(r.ts)}</div></div><div class="row" style="gap:6px;flex-wrap:nowrap">${c?`<span class="pill" style="background:var(--c${c});font-size:11px">${esc((r.final||"").split(" ")[0])}</span>`:""}<button type="button" class="btn g sm" style="padding:4px 8px;font-size:11px">👁️ देखें</button></div></div>`;
+ }).join(""):`<p class="mu" style="padding:20px 0;text-align:center">आपने अभी तक कोई धारा 60 जाँच प्रपत्र जमा नहीं किया है।</p>`;
+ $("#dr-host").innerHTML=`<div class="dr-bg" id="drbg"><div class="dr" role="dialog"><div class="row sp" style="margin-bottom:10px"><div><h2 style="font-size:18px;margin:0">📋 मेरे द्वारा जमा (${mine.length})</h2><span class="mu" style="font-size:12px">${esc(loggedOfficer?loggedOfficer.name:"")}</span></div><button type="button" class="btn g sm" id="drx">बंद करें ✕</button></div><div style="background:rgba(5,150,105,.08);border:1px solid rgba(5,150,105,.25);border-radius:10px;padding:10px 12px;font-size:12px;margin-bottom:12px">✅ आपने अब तक कुल <b>${mine.length}</b> PACS का धारा 60 सत्यापन जमा किया है।</div><div>${listHtml}</div></div></div>`;
+ $("#drx").onclick=closeDrawer;$("#drbg").onclick=e=>{if(e.target.id==="drbg")closeDrawer()};
+ $("#dr-host").querySelectorAll("[data-myopen]").forEach(el=>{el.onclick=()=>openRow(el.dataset.myopen)});
+}
+
+function vq(){let n=0;return Q.filter(q=>!(q.hide&&q.hide(ans))).map(q=>({...q,n:++n}))}
+
+function field(q){
+ const v=ans[q.k]??(q.t==="c"?[]:""),req=!q.opt,grp="rcphg".includes(q.t),tg=grp?"div":"label";
+ let h=`<div class="f" id="f_${q.k}"><${tg} class="lb" ${grp?"":`for="i_${q.k}"`}><i>${q.n}.</i>${esc(q.l)}${req?' <span class="req">*</span>':' <span class="mu">(वैकल्पिक)</span>'}</${tg}>`;
+ if(q.t==="r"||q.t==="c")h+=`<div class="opts">${q.o.map(x=>`<label class="op"><input type="${q.t==="r"?"radio":"checkbox"}" name="${q.k}" value="${esc(x)}" ${(q.t==="c"?v.includes(x):v===x)?"checked":""}><span>${esc(x)}</span></label>`).join("")}</div>`;
+ else if(q.t==="ph"){const p=ans.photos||[];h+=`<div class="ph">${p.map((s,i)=>`<div class="th"><img src="${s}" alt="फोटो ${i+1}"><button type="button" data-rm="${i}">✕</button></div>`).join("")}</div>${p.length<2?`<label class="btn g sm" style="display:inline-block;margin-top:8px">📷 फोटो जोड़ें<input type="file" id="phin" accept="image/*" capture="environment" hidden></label>`:""}`}
+ else if(q.k==="officer"){
+  if(loggedOfficer){ans.officer=loggedOfficer.name;if(loggedOfficer.mobile)ans.mobile=loggedOfficer.mobile}
+  h+=`<input type="text" id="i_officer" name="officer" value="${esc(ans.officer||"")}" readonly style="font-weight:600;background:var(--sf2);color:var(--pr);border-color:rgba(79,70,229,.35)">`;
+ }
+ else if(q.k==="when"){
+  const wv=v||nowLocal();ans.when=wv;
+  h+=`<input type="datetime-local" id="i_when" name="when" value="${esc(wv)}" readonly style="background:var(--sf2);color:var(--pr);font-weight:600"><div class="mu" style="font-size:11px;margin-top:4px">🔒 निरीक्षण दिनांक एवं समय स्वतः लॉक है</div>`;
+ }
+ else if(q.k==="branch"){
+  const brOpts=BRANCHES.map(b=>{const tot=PACS_MASTER.filter(p=>p.br===b).length;return `<option value="${esc(b)}" ${v===b?"selected":""}>${esc(b)} (${tot} PACS)</option>`}).join("");
+  h+=`<select id="i_branch" name="branch" style="font-weight:600"><option value="">-- पहले DCCB शाखा चुनें (14 शाखाएँ) --</option>${brOpts}</select>`;
+ }
+ else if(q.k==="samiti"){
+  h+=`<div style="display:grid;gap:8px">
+   <select id="i_samiti" name="samiti" style="font-weight:600"><option value="">-- पहले ऊपर शाखा चुनें --</option></select>
+   <div id="samiti_count_info" class="mu" style="font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap"></div>
+   <div id="pacs_info_card" style="display:none"></div>
+  </div>`;
+ }
+ else if(q.t==="g"){
+  const hasG=!!v;
+  h+=`<div class="card" style="padding:14px;background:var(--sf2);border-radius:12px">
+   <button type="button" class="btn sm" id="geo" style="background:linear-gradient(120deg,#059669,#0d9488);width:100%;justify-content:center;display:flex;padding:10px">📡 ऑटो-जीपीएस (Auto-Detect GPS)</button>
+   <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn g sm" id="geo_maps" style="flex:1">🗺️ गूगल मैप्स ↗</button><button type="button" class="btn g sm" id="geo_paste" style="flex:1">📋 पेस्ट करें</button></div>
+   <input type="text" id="i_gps" name="gps" value="${esc(v)}" placeholder="अक्षांश, देशांतर (जैसे 21.251423, 81.629615)" style="margin-top:8px;font-family:ui-monospace,monospace">
+   <div id="geo_status" style="margin-top:6px;font-size:12px">${hasG?`<span style="color:var(--ok);font-weight:600">🎯 ${esc(v)}</span> <a href="https://www.google.com/maps?q=${encodeURIComponent(v)}" target="_blank">📍 मैप देखें ↗</a>`:""}</div>
+  </div>`;
+ }
+ else if(q.k==="chair"){
+  const parts=String(v||"").split("|").map(s=>s.trim());
+  const cn=(parts[0]&&!parts[0].startsWith("मो:")&&!parts[0].startsWith("स्थिति:"))?parts[0]:"";
+  const cm=(parts.find(p=>p.startsWith("मो:"))||"").replace("मो:","").trim();
+  const cs=(parts.find(p=>p.startsWith("स्थिति:"))||"").replace("स्थिति:","").trim();
+  const chOpts=["निर्वाचित (Elected)","शासन द्वारा मनोनीत / प्राधिकृत अधिकारी","प्रशासक नियुक्त","पद रिक्त / कार्यवाहक","अन्य"];
+  h+=`<div class="card" style="padding:12px;background:var(--sf2);border-radius:12px;display:grid;gap:8px">
+   <input type="hidden" id="i_chair" name="chair" value="${esc(v)}">
+   <div><small class="mu">अध्यक्ष का नाम <span class="req">*</span></small><input type="text" id="chair_name" value="${esc(cn)}" placeholder="अध्यक्ष का नाम लिखें"></div>
+   <div class="row" style="gap:8px">
+    <div style="flex:1;min-width:140px"><small class="mu">मोबाइल नंबर (10 अंक)</small><input type="tel" id="chair_mob" value="${esc(cm)}" maxlength="10" inputmode="numeric" placeholder="10 अंकों का मोबाइल"></div>
+    <div style="flex:1;min-width:180px"><small class="mu">कार्यशीलता / चयन प्रकार <span class="req">*</span></small><select id="chair_status"><option value="">-- चुनें --</option>${chOpts.map(o=>`<option value="${esc(o)}" ${cs===o?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
+   </div>
+  </div>`;
+ }
+ else if(q.k==="manager"){
+  const parts=String(v||"").split("|").map(s=>s.trim());
+  const mn=(parts[0]&&!parts[0].startsWith("मो:")&&!parts[0].startsWith("स्थिति:"))?parts[0]:"";
+  const mm=(parts.find(p=>p.startsWith("मो:"))||"").replace("मो:","").trim();
+  const msFull=(parts.find(p=>p.startsWith("स्थिति:"))||"").replace("स्थिति:","").trim();
+  const origM=msFull.match(/\(मूल पद:\s*([^)]+)\)/);
+  const mo=origM?origM[1].trim():"";
+  const ms=msFull.replace(/\s*\(मूल पद:[^)]+\)/,"").trim();
+  const mgOpts=["कैडर प्रबंधक (Cadre)","प्रभारी (In-Charge)","नियमित / संविदा समिति कर्मचारी","पद रिक्त"];
+  const origOpts=["सहायक समिति प्रबंधक","लिपिक","लेखापाल","डाटा एंट्री ऑपरेटर","विक्रेता","प्रोसेस सर्वर","भृत्य","अन्य"];
+  h+=`<div class="card" style="padding:12px;background:var(--sf2);border-radius:12px;display:grid;gap:8px">
+   <input type="hidden" id="i_manager" name="manager" value="${esc(v)}">
+   <div><small class="mu">प्रबंधक / सचिव का नाम <span class="req">*</span></small><input type="text" id="mgr_name" value="${esc(mn)}" placeholder="प्रबंधक का नाम लिखें"></div>
+   <div class="row" style="gap:8px">
+    <div style="flex:1;min-width:140px"><small class="mu">मोबाइल नंबर (10 अंक)</small><input type="tel" id="mgr_mob" value="${esc(mm)}" maxlength="10" inputmode="numeric" placeholder="10 अंकों का मोबाइल"></div>
+    <div style="flex:1;min-width:180px"><small class="mu">कार्यशीलता / पद स्थिति <span class="req">*</span></small><select id="mgr_status"><option value="">-- चुनें --</option>${mgOpts.map(o=>`<option value="${esc(o)}" ${ms===o?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
+   </div>
+   <div id="mgr_orig_wrap" style="${ms.startsWith("प्रभारी")?"":"display:none"}">
+    <small class="mu">समिति में मूल पद (यदि प्रभारी हैं) <span class="req">*</span></small>
+    <select id="mgr_orig"><option value="">-- मूल पद चुनें --</option>${origOpts.map(o=>`<option value="${esc(o)}" ${mo===o?"selected":""}>${esc(o)}</option>`).join("")}</select>
+   </div>
+  </div>`;
+ }
+ else if(q.t==="a")h+=`<textarea id="i_${q.k}" rows="3" name="${q.k}">${esc(v)}</textarea>`;
+ else{const ty={t:"text",n:"number",m:"tel",d:"datetime-local",dt:"date"}[q.t];h+=`<input type="${ty}" id="i_${q.k}" name="${q.k}" value="${esc(v)}" ${q.t==="m"?'maxlength="10" inputmode="numeric"':""} ${q.t==="n"?(q.dec?'min="0" step="0.01" inputmode="decimal"':'min="0" step="1" inputmode="numeric"'):""}>`}
+ return h+`<div class="em"></div></div>`;
+}
+
+function syncChairMgr(){
+ const cn=$("#chair_name"),cm=$("#chair_mob"),cs=$("#chair_status"),ic=$("#i_chair");
+ if(cn&&cs&&ic){const n=cn.value.trim(),m=cm?cm.value.trim():"",s=cs.value;ic.value=(n||m||s)?[n,m?"मो: "+m:"",s?"स्थिति: "+s:""].filter(Boolean).join(" | "):""}
+ const mn=$("#mgr_name"),mm=$("#mgr_mob"),ms=$("#mgr_status"),mo=$("#mgr_orig"),im=$("#i_manager");
+ if(mn&&ms&&im){const n=mn.value.trim(),m=mm?mm.value.trim():"",s=ms.value,o=(s.startsWith("प्रभारी")&&mo&&mo.value)?` (मूल पद: ${mo.value})`:"" ;im.value=(n||m||s)?[n,m?"मो: "+m:"",s?"स्थिति: "+s+o:""].filter(Boolean).join(" | "):""}
+}
+function collect(){syncChairMgr();vq().filter(q=>q.p===step).forEach(q=>{if(q.t==="ph")return;const els=[...app.querySelectorAll(`[name="${q.k}"]`)];if(!els.length)return;
+ if(q.t==="c")ans[q.k]=els.filter(e=>e.checked).map(e=>e.value);else if(q.t==="r"){const c=els.find(e=>e.checked);ans[q.k]=c?c.value:""}else ans[q.k]=els[0].value.trim()})}
+
+function validate(){let ok=true;const Qs=vq().filter(q=>q.p===step);const set=(k,m)=>{const b=$("#f_"+k);if(!b)return;b.querySelector(".em").textContent=m;b.querySelector("input,textarea,select,.opts")?.classList.toggle("err",!!m);if(m)ok=false};
+ Qs.forEach(q=>{const v=ans[q.k],e=v==null||v===""||(Array.isArray(v)&&!v.length);let m="";
+  if(!q.opt&&e)m="यह प्रश्न अनिवार्य है";else if(!e){
+   if(q.k==="gps"&&!/^[-+]?\d{1,2}\.\d+,\s*[-+]?\d{1,3}\.\d+$/.test(v.trim()))m="अमान्य GPS निर्देशांक — ऑटो-जीपीएस बटन दबाएँ";
+   if(q.t==="m"&&!/^[6-9]\d{9}$/.test(v))m="10 अंकों का सही मोबाइल नंबर दें";
+   if(q.t==="n"&&!(q.dec?/^\d+(\.\d{1,2})?$/:/^\d+$/).test(v))m=q.dec?"सही राशि दर्ज करें":"केवल पूर्ण संख्या दें";
+  }
+  set(q.k,m)});
+ if(step===0){
+  const cn=$("#chair_name"),cm=$("#chair_mob"),cs=$("#chair_status");
+  if(cn&&cs){const s=cs.value,n=cn.value.trim(),mb=cm?cm.value.trim():"";if(!s)set("chair","अध्यक्ष की स्थिति चुनें");else if(!s.includes("रिक्त")&&!n)set("chair","अध्यक्ष का नाम लिखें");else if(mb&&!/^[6-9]\d{9}$/.test(mb))set("chair","सही 10-अंकीय मोबाइल दें")}
+  const mn=$("#mgr_name"),mm=$("#mgr_mob"),ms=$("#mgr_status"),mo=$("#mgr_orig");
+  if(mn&&ms){const s=ms.value,n=mn.value.trim(),mb=mm?mm.value.trim():"";if(!s)set("manager","प्रबंधक की स्थिति चुनें");else if(!s.includes("रिक्त")&&!n)set("manager","प्रबंधक का नाम लिखें");else if(s.startsWith("प्रभारी")&&(!mo||!mo.value))set("manager","प्रभारी का मूल पद चुनें");else if(mb&&!/^[6-9]\d{9}$/.test(mb))set("manager","सही 10-अंकीय मोबाइल दें")}
+ }
+ if(!ok)app.querySelector(".em:not(:empty)")?.scrollIntoView({block:"center",behavior:"smooth"});return ok}
+
+function updatePacsDropdown(){
+ const sel=$("#i_samiti");if(!sel)return;
+ const br=ans.branch||($("#i_branch")?.value||""),cur=ans.samiti||"";
+ const subKeys=new Set((rows||[]).map(r=>r.key||skey(r.samiti,r.branch)));
+ const avail=PACS_MASTER.filter(p=>(!br||p.br===br)&&!subKeys.has(skey(p.n,p.br)));
+ const totBr=br?PACS_MASTER.filter(p=>p.br===br).length:PACS_MASTER.length;
+ let opts=`<option value="">-- ${br?`${br} शाखा की PACS चुनें (${avail.length} उपलब्ध)`:"पहले ऊपर शाखा चुनें"} --</option>`;
+ opts+=avail.map(p=>`<option value="${esc(p.n)}" ${p.n===cur?"selected":""}>${esc(p.n)}</option>`).join("");
+ sel.innerHTML=opts;if(cur)sel.value=cur;
+ const inf=$("#samiti_count_info");if(inf)inf.innerHTML=`<span>📋 उपलब्ध: <b>${avail.length}</b> / कुल: <b>${totBr}</b></span><span>✅ पूर्ण जाँच: <b>${totBr-avail.length}</b></span>`;
+ renderPacsCard(PACS_MASTER.find(p=>p.n===cur&&(!br||p.br===br)));
+}
+function renderPacsCard(p){
+ const box=$("#pacs_info_card");if(!box)return;
+ if(!p){box.style.display="none";box.innerHTML="";return}
+ box.style.display="block";
+ box.innerHTML=`<div style="background:rgba(79,70,229,.06);border:1px solid rgba(79,70,229,.22);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.55">
+  <div style="font-weight:700;color:var(--pr);margin-bottom:4px">🏦 DCCB एवं NCD पूर्व-पंजीकृत विवरण (${esc(p.br)} शाखा)</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:4px 12px">
+   <div><b>सुरक्षा खाता क्र.:</b> ${esc(p.ac)}</div>
+   <div><b>धान उपार्जन (क्विंटल):</b> ${esc(p.qtl)}</div>
+   ${p.id?`<div><b>NCD ID:</b> ${esc(p.id)}</div>`:""}
+   ${p.mob?`<div><b>मोबाइल:</b> <a href="tel:${esc(p.mob)}" style="color:var(--pr);font-weight:600">${esc(p.mob)}</a></div>`:""}
+  </div>
+ </div>`;
+}
+
+function renderForm(){
+ if(!loggedOfficer){
+  const opts=`<option value="">-- अपना नाम चुनें (निरीक्षण अधिकारी) --</option>`+officersList.map(o=>`<option value="${esc(o.name)}">${esc(o.name)}</option>`).join("");
+  app.innerHTML=`<div class="card" style="max-width:520px;margin:20px auto;border-top:5px solid var(--pr)">
+   <div style="text-align:center;margin-bottom:16px">
+    <div style="display:inline-block;padding:6px 14px;border-radius:99px;background:var(--tint);color:var(--pr);font-weight:700;font-size:12px;margin-bottom:8px">🏛️ सहकारिता विभाग · जिला रायपुर (छ.ग.)</div>
+    <h2 style="font-size:21px;line-height:1.35;margin-bottom:6px">धारा 60 जाँच डैशबोर्ड<br>PACS भौतिक एवं वैधानिक निरीक्षण अभियान</h2>
+    <p class="sub" style="margin:0;font-size:13px;line-height:1.6;text-align:left;background:var(--sf2);padding:12px 14px;border-radius:12px;border:1px solid var(--bd)">
+     <b>📌 जाँच का उद्देश्य:</b><br>
+     छ.ग. सहकारी सोसाइटी अधिनियम की <b>धारा 60</b> के अंतर्गत जिला रायपुर की सभी <b>149 कृषि साख सहकारी समितियों (PACS)</b> के अभिलेख, स्टॉक, धान उपार्जन, बचत बैंक अमानत, ऋण असंतुलन एवं नगद सिलक के डिजिटल निरीक्षण हेतु यह पोर्टल तैयार किया गया है।
+    </p>
+   </div>
+   <div class="f"><label class="lb" for="login_off">1. निरीक्षण अधिकारी का नाम चुनें <span class="req">*</span></label><select id="login_off">${opts}</select></div>
+   <div class="f"><label class="lb" for="login_pin">2. अपना यूनिक पासवर्ड (PIN) दर्ज करें <span class="req">*</span></label><div class="row" style="gap:8px;flex-wrap:nowrap"><input type="password" id="login_pin" maxlength="16" placeholder="यहाँ अपना 4-अंकीय PIN दर्ज करें" autocomplete="off" style="letter-spacing:1.5px;font-weight:600"><button type="button" class="btn g sm" id="toggle_pin" style="padding:11px 12px">👁️</button></div><div class="em" id="login_err" style="margin-top:6px"></div></div>
+   <button type="button" class="btn" id="login_btn" style="width:100%;font-size:15px;padding:12px">🔐 लॉगिन करें व धारा 60 प्रपत्र खोलें →</button>
+  </div>`;
+  const tp=$("#toggle_pin"),lp=$("#login_pin");if(tp&&lp)tp.onclick=()=>{lp.type=lp.type==="password"?"text":"password"};
+  const doLogin=()=>{
+   const nm=$("#login_off")?.value,pn=($("#login_pin")?.value||"").trim(),err=$("#login_err");
+   if(!nm){if(err)err.textContent="कृपया अपना नाम चुनें";return}
+   if(!pn){if(err)err.textContent="कृपया अपना PIN दर्ज करें";return}
+   const off=officersList.find(o=>o.name===nm);
+   if(!off||(pn!==String(off.pin||"")&&pn!=="ncd#2026")){if(err)err.textContent="❌ पासवर्ड गलत है!";return}
+   setLoggedOfficer(off);toast("स्वागत है, "+off.name.split(",")[0]+" ✓");renderForm();
+  };
+  $("#login_btn").onclick=doLogin;if(lp)lp.onkeydown=e=>{if(e.key==="Enter")doLogin()};return;
+ }
+ if(done){app.innerHTML=`<div class="card ok"><div class="ck" ${done.pending?'style="background:var(--wa)"':""}>${done.pending?"⏳":"✓"}</div><h2>${done.pending?"सत्यापन फोन में सुरक्षित है — अभी जमा नहीं हुआ":"धारा 60 निरीक्षण सफलतापूर्वक जमा हुआ"}</h2><p class="mu">संदर्भ क्रमांक</p><h2 style="color:var(--pr)">${esc(done.ref)}</h2>${done.note?`<p class="mu">${esc(done.note)}</p>`:""}<div class="bar" style="justify-content:center;flex-wrap:wrap"><button class="btn" id="nw">नया PACS निरीक्षण</button><button class="btn g" id="rv_sub">👁️ भरा हुआ प्रपत्र देखें</button><button class="btn g" id="my_sub_btn">📋 मेरे द्वारा जमा (${getMyRows().length})</button>${done.pending?'<button class="btn g" id="rt">अभी भेजें</button>':""}</div></div>`;
+  $("#rv_sub").onclick=()=>openRow(done.ref);$("#my_sub_btn").onclick=()=>openMySubmissions();
+  $("#nw").onclick=()=>{done=null;newForm();renderForm();scrollTo(0,0)};const rt=$("#rt");if(rt)rt.onclick=async()=>{rt.disabled=true;rt.textContent="भेज रहे हैं…";await flushQ();done.pending=getQ().some(x=>x.rec.ref===done.ref);if(!done.pending)done.note="जमा हो गया ✓";renderForm()};return}
+ if(draftAsk){app.innerHTML=`<div class="card"><h2>अधूरा निरीक्षण प्रपत्र मिला</h2><p class="sub">सुरक्षित ड्राफ्ट: <b>${esc(draftText(draftAsk))}</b> · ${fmtT(draftAsk.ts)}</p><div class="bar" style="justify-content:flex-start"><button class="btn" id="dc">जारी रखें</button><button class="btn g" id="dn">नया शुरू करें</button></div></div>`;
+  $("#dc").onclick=()=>{ans=draftAsk.ans||{};step=Math.min(draftAsk.step||0,PARTS.length-1);draftAsk=null;renderForm()};$("#dn").onclick=()=>{ls.del(DK);draftAsk=null;newForm();renderForm()};return}
+ const all=vq(),idx=all.filter(q=>q.p===step),first=idx[0].n,last=idx[idx.length-1].n;
+ const qn=getQ().length,nb=(!API_OK?`<div class="warn bad">सर्वर लिंक (API_URL) अभी सेट नहीं है। डेटा जमा करने हेतु Code_Dhara60.gs डिप्लॉय करके URL जोड़ें।</div>`:"")+(qn?`<div class="warn">${qn} निरीक्षण इस फोन में रुके हैं। <button type="button" class="btn sm" id="qs">अभी भेजें</button></div>`:"");
+ app.innerHTML=`<div class="card">
+  <div class="row sp" style="background:rgba(79,70,229,.07);border:1px solid rgba(79,70,229,.22);border-radius:10px;padding:8px 12px;margin-bottom:14px;font-size:13px;gap:8px">
+   <div style="min-width:0;flex:1">👤 <b>अधिकारी:</b> <span style="color:var(--pr);font-weight:700">${esc(loggedOfficer.name)}</span></div>
+   <div class="row" style="gap:6px"><button type="button" class="btn g sm" id="btn_my_subs" style="padding:4px 10px;font-size:12px;border-color:var(--pr);color:var(--pr);font-weight:600">📋 मेरे द्वारा जमा (<span id="my_sub_cnt">${getMyRows().length}</span>)</button><button type="button" class="btn g sm" id="btn_off_logout" style="padding:4px 10px;font-size:12px">🚪 लॉगआउट</button></div>
+  </div>
+  ${nb}<div class="steps">${PARTS.map((s,i)=>`<div class="st ${i<step?"done":i===step?"on":""}">भाग ${i+1}<br>${s}</div>`).join("")}</div>
+  <div class="row sp" style="align-items:flex-start"><div><h2>भाग ${step+1}: ${PARTS[step]}</h2><p class="sub">प्रश्न ${first}–${last} / ${all.length} · <span class="req">*</span> अनिवार्य · स्वतः सुरक्षित</p></div><button type="button" class="btn g sm" id="btn_reset_form" style="font-size:12px;padding:6px 10px">🔄 फ़ॉर्म साफ़ करें</button></div>
+  ${idx.map(field).join("")}
+  ${dup&&step===0?`<div class="warn"><b>⚠ यह PACS पहले ही दर्ज है</b><div style="margin:4px 0 10px">${esc(dup.samiti||"")} — ग्रेड: ${esc(dup.cat||"—")}, अधिकारी: ${esc(dup.officer||"—")}</div><div class="row"><button class="btn sm" id="dgo">फिर भी आगे बढ़ें</button><button class="btn g sm" id="dno">समिति बदलें</button></div></div>`:""}
+  <div class="bar"><button class="btn g" id="bk" ${step?"":"disabled"}>← पिछला</button><button class="btn" id="nx" ${busy?"disabled":""}>${step===PARTS.length-1?"जमा करें ✓":"आगे बढ़ें →"}</button></div>
+ </div>`;
+ updatePacsDropdown();
+ const bi=$("#i_branch"),si=$("#i_samiti");
+ if(bi)bi.onchange=()=>{ans.branch=bi.value;ans.samiti="";updatePacsDropdown();saveDraft()};
+ if(si)si.onchange=()=>{
+  ans.samiti=si.value;const p=PACS_MASTER.find(x=>x.n===ans.samiti&&(!ans.branch||x.br===ans.branch));
+  if(p){
+   ans.block=p.b;if($("#i_block"))$("#i_block").value=p.b;
+   ans.address=p.addr;if($("#i_address"))$("#i_address").value=p.addr;
+   const sc=[p.mob,p.em].filter(Boolean).join(" | ");if(sc){ans.soc_contact=sc;if($("#i_soc_contact"))$("#i_soc_contact").value=sc}
+   ans.regno=p.reg;if($("#i_regno"))$("#i_regno").value=p.reg;
+   ans.regdate=p.rdt;if($("#i_regdate"))$("#i_regdate").value=p.rdt;
+   if(p.ay)ans.audit_st="अंकेक्षण वर्ष: "+p.ay;if($("#i_audit_st")&&p.ay)$("#i_audit_st").value=ans.audit_st;
+   renderPacsCard(p);toast("✅ शाखा व PACS विवरण स्वतः भर गया",3000);
+  }else renderPacsCard(null);
+  saveDraft();
+ };
+ const g=$("#geo");if(g)g.onclick=()=>fetchGPS();
+ const gm=$("#geo_maps");if(gm)gm.onclick=()=>{const cur=($("#i_gps")?.value||"").trim();window.open(cur?`https://www.google.com/maps?q=${encodeURIComponent(cur)}`:"https://www.google.com/maps","_blank")};
+ const gp=$("#geo_paste");if(gp)gp.onclick=async()=>{try{const txt=await navigator.clipboard.readText(),m=txt.match(/([-+]?\d{1,2}\.\d{3,8})[,\s/]+([-+]?\d{1,3}\.\d{3,8})/);if(m){const v=`${parseFloat(m[1]).toFixed(6)}, ${parseFloat(m[2]).toFixed(6)}`;$("#i_gps").value=v;ans.gps=v;saveDraft();toast("लोकेशन पेस्ट हो गया ✓")}else toast("GPS निर्देशांक नहीं मिले")}catch(e){toast("बॉक्स में दबाकर पेस्ट करें")}};
+ const pi=$("#phin");if(pi)pi.onchange=async()=>{const f=pi.files[0];if(!f)return;try{collect();const eg=await getExifGps(f);if(eg&&!ans.gps){ans.gps=eg;if($("#i_gps"))$("#i_gps").value=eg;toast("🎯 फोटो से GPS स्वतः भरा गया!")}const d=await shrink(f);ans.photos=[...(ans.photos||[]),d].slice(0,2);saveDraft();renderForm()}catch(e){toast("फोटो जुड़ नहीं सकी")}};
+ app.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{collect();ans.photos.splice(+b.dataset.rm,1);saveDraft();renderForm()});
+ app.querySelectorAll("input[type=radio]").forEach(r=>{if(DEPS.has(r.name))r.onchange=()=>{collect();saveDraft();const y=scrollY;renderForm();scrollTo(0,y)}});
+ const mgs=$("#mgr_status"),mgow=$("#mgr_orig_wrap");if(mgs&&mgow)mgs.onchange=()=>{mgow.style.display=mgs.value.startsWith("प्रभारी")?"block":"none";syncChairMgr();saveDraft()};
+ ["#chair_status","#mgr_orig"].forEach(id=>{const el=$(id);if(el)el.onchange=()=>{syncChairMgr();saveDraft()}});
+ $("#btn_my_subs").onclick=()=>openMySubmissions();
+ $("#btn_off_logout").onclick=()=>{if(confirm("लॉगआउट करें?")){setLoggedOfficer(null);renderForm()}};
+ $("#btn_reset_form").onclick=()=>{if(confirm("वर्तमान प्रपत्र साफ़ करें?")){ls.del(DK);newForm();renderForm()}};
+ if($("#dgo")){$("#dgo").onclick=()=>{ans._dupOk=skey(ans.samiti,ans.branch);dup=null;step++;renderForm()};$("#dno").onclick=()=>{dup=null;ans.samiti="";renderForm()}}
+ $("#bk").onclick=()=>{collect();dup=null;step--;saveDraft();renderForm();scrollTo(0,0)};
+ $("#nx").onclick=onNext;
+}
+function newForm(){ans={when:nowLocal(),photos:[],officer:loggedOfficer?loggedOfficer.name:"",mobile:loggedOfficer?(loggedOfficer.mobile||""):""};step=0;dup=null}
+function shrink(file){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const m=800,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let q=.62,d=c.toDataURL("image/jpeg",q);while(d.length>95000&&q>.3){q-=.08;d=c.toDataURL("image/jpeg",q)}URL.revokeObjectURL(u);ok(d)};im.onerror=no;im.src=u})}
+function getExifGps(file){return new Promise(resolve=>{if(!file||(!file.type.includes("jpeg")&&!file.name.match(/\.jpe?g$/i)))return resolve(null);const r=new FileReader();r.onload=e=>{try{const v=new DataView(e.target.result);if(v.getUint16(0,false)!==0xFFD8)return resolve(null);let o=2;while(o<v.byteLength){const mk=v.getUint16(o,false);o+=2;if(mk===0xFFE1){if(v.getUint32(o+=2,false)!==0x45786966)return resolve(null);const le=v.getUint16(o+=6,false)===0x4949;o+=v.getUint32(o+4,le);const t=v.getUint16(o,le);let gOff=null;for(let i=0;i<t;i++){if(v.getUint16(o+2+i*12,le)===0x8825){gOff=o+2+i*12;break}}if(!gOff)return resolve(null);const go=v.getUint32(gOff+8,le)+(o-8);const gt=v.getUint16(go,le);let lr="",la=null,lnr="",ln=null;const rat=off=>{const n=v.getUint32(off,le),d=v.getUint32(off+4,le);return d?n/d:0};const dms=off=>rat(off)+rat(off+8)/60+rat(off+16)/3600;for(let i=0;i<gt;i++){const en=go+2+i*12,tag=v.getUint16(en,le);if(tag===1)lr=String.fromCharCode(v.getUint8(en+8));if(tag===2)la=dms(v.getUint32(en+8,le)+(o-8));if(tag===3)lnr=String.fromCharCode(v.getUint8(en+8));if(tag===4)ln=dms(v.getUint32(en+8,le)+(o-8))}if(la!=null&&ln!=null){return resolve(`${(lr==="S"?-la:la).toFixed(6)}, ${(lnr==="W"?-ln:ln).toFixed(6)}`)}return resolve(null)}o+=v.getUint16(o,false)}resolve(null)}catch(err){resolve(null)}};r.readAsArrayBuffer(file.slice(0,131072))})}
+function fetchGPS(){const g=$("#geo"),st=$("#geo_status"),e=$("#i_gps");if(!g||!e)return;g.disabled=true;g.textContent="🛰️ सिग्नल खोज रहे हैं…";navigator.geolocation?.getCurrentPosition(pos=>{const lat=pos.coords.latitude.toFixed(6),lng=pos.coords.longitude.toFixed(6);e.value=`${lat}, ${lng}`;ans.gps=e.value;saveDraft();g.disabled=false;g.textContent="✅ GPS प्राप्त";if(st)st.innerHTML=`<span style="color:var(--ok);font-weight:600">🎯 ${lat}, ${lng} (±${Math.round(pos.coords.accuracy||0)}m)</span>`},err=>{g.disabled=false;g.textContent="🔄 पुनः प्रयास करें";if(st)st.innerHTML=`<span style="color:var(--er)">⚠ GPS अनुमति ब्लॉक है — Chrome में खोलें या फोटो खींचें</span>`},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
+
+/* ============ डैशबोर्ड ============ */
+const HEALTH_META={good:{l:"A - उत्तम (Good)",i:"🟢",c:"#059669",bg:"rgba(5,150,105,.12)"},normal:{l:"B - संतोषजनक (Normal)",i:"🔵",c:"#0284c7",bg:"rgba(2,132,199,.12)"},gambhir:{l:"C - गंभीर (Gambhir)",i:"🟠",c:"#ea580c",bg:"rgba(234,88,12,.12)"},atigambhir:{l:"D - अतिगंभीर (Atigambhir)",i:"🔴",c:"#dc2626",bg:"rgba(220,38,38,.12)"}};
+function healthOf(r){const c=gradeIdx(r);if(c===4||r.irreg_yn==="हाँ")return"atigambhir";if(c===3||r.imbalance_yn==="हाँ"||r.stock_diff==="हाँ")return"gambhir";if(c===1)return"good";return"normal"}
+function entryStats(r){
+ const keys=["officer","branch","samiti","block","gps","address","regno","mem_grid","farm_fam","mem_reg_ok","villages","chair","manager","audit_st","auth_cap","fin_rec_ok","erp_ok","agm_ok","kcc_ok","funds_ok","stock_diff","msp_proc","dep_match","pl_3yr","imbalance_yn","cash_bal","final"];
+ let filled=0;keys.forEach(k=>{const v=r[k];if(v!==undefined&&v!==null&&String(v).trim()!==""&&(!Array.isArray(v)||v.length>0))filled++});
+ const hasPhoto=(r.np>0)||(Array.isArray(r.photos)&&r.photos.length>0);if(hasPhoto)filled++;
+ const total=keys.length+1,pct=Math.round(filled*100/total),hasGps=!!(r.gps&&String(r.gps).trim());
+ const checks=[["📍 GPS",hasGps],["📷 फोटो",hasPhoto],["💻 ERP",r.erp_ok==="हाँ"],["🌾 स्टॉक OK",r.stock_diff==="नहीं"],["🏦 अमानत",r.dep_match==="हाँ"],["⚖️ असंतुलन नहीं",r.imbalance_yn==="नहीं"],["💵 बीमा",r.cash_ins_ok==="हाँ"],["✅ नियम OK",r.irreg_yn==="नहीं"]];
+ return{filled,total,pct,isLow:pct<65||!hasGps,isFull:pct>=85&&hasGps,checks};
+}
+function demoRows(){
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ return PACS_MASTER.slice(0,25).map((p,i)=>{
+  const g=pick(GRADES),yn=x=>Math.random()<x?"हाँ":"नहीं";
+  return{ref:"D60-DEMO-"+(101+i),ts:Date.now()-i*3600000,key:skey(p.n,p.br),officer:DEFAULT_OFFICERS[i%DEFAULT_OFFICERS.length].name,branch:p.br,samiti:p.n,block:p.b,gps:"21.2514, 81.6296",address:p.addr,regno:p.reg||"650",mem_grid:"कुल: 1250",farm_fam:"980",mem_reg_ok:yn(.7),villages:"5 ग्राम",chair:"अध्यक्ष | मो: 9826100000 | स्थिति: निर्वाचित (Elected)",manager:"प्रबंधक | मो: 9826200000 | स्थिति: कैडर प्रबंधक (Cadre)",audit_st:"2025 (A)",auth_cap:"5000000",fin_rec_ok:yn(.8),erp_ok:yn(.75),agm_ok:yn(.85),kcc_ok:yn(.8),funds_ok:yn(.8),stock_diff:yn(.2),msp_proc:"पूर्ण",dep_match:yn(.85),pl_3yr:"लाभ",imbalance_yn:yn(.25),cash_ins_ok:yn(.8),cash_bal:"25000",irreg_yn:yn(.15),final:g,np:1};
+ });
+}
+const tally=(L,fn)=>{const m=new Map();L.forEach(r=>{const k=fn(r);if(k!=null&&k!=="")m.set(k,(m.get(k)||0)+1)});return[...m.entries()].sort((a,b)=>b[1]-a[1])};
+function filt(R){const q=F.q.trim().toLowerCase();return R.filter(r=>(!F.branch||r.branch===F.branch)&&(!F.block||r.block===F.block)&&(!F.officer||r.officer===F.officer)&&(!F.health||healthOf(r)===F.health)&&(!F.entry||(F.entry==="low"?entryStats(r).isLow:entryStats(r).isFull))&&(!q||(r.samiti+" "+r.branch+" "+r.officer+" "+r.ref).toLowerCase().includes(q)))}
+
+function renderDash(keep){
+ const sy=keep?scrollY:0;
+ if(!unlocked){app.innerHTML=`<div class="card" style="max-width:420px;margin:40px auto"><h2>धारा 60 डैशबोर्ड — केवल HO</h2><p class="sub">पासवर्ड दर्ज करें</p><div class="f"><input type="password" id="pw"><div class="em" id="pwe"></div></div><div class="bar"><button class="btn g" id="gf">← प्रपत्र</button><button class="btn" id="pgo">खोलें</button></div></div>`;
+  $("#gf").onclick=()=>route("form");const go=async()=>{const v=$("#pw").value;if(v==="ncd#2026"&&!API_OK){pw=v;unlocked=true;isOwner=true;demo=true;renderDash();return}try{if(!API_OK)throw{code:"noapi"};const j=await api("list",{pw:v},30000);pw=v;ss.set("d60_pw",v);ss.set("d60_unl","1");unlocked=true;canView=true;isOwner=true;rows=j.rows||[];loaded=true;renderDash()}catch(e){$("#pwe").textContent=e.code==="bad_password"?"पासवर्ड गलत है":"सर्वर लिंक (API_URL) सेट नहीं है — डेमो देखें"}};$("#pgo").onclick=go;$("#pw").onkeydown=e=>{if(e.key==="Enter")go()};return}
+ const R=demo?demoRows():rows,L=filt(R);
+ const head=`<div class="tools"><span class="mu">${demo?"<b>डेमो डेटा</b>":`<span class="live"></span>लाइव · ${R.length} / 149 PACS`}</span><span style="flex:1"></span>${demo?"":'<button class="btn g sm" data-act="refresh">⟳ ताज़ा</button>'}<button class="btn g sm" data-act="demo">${demo?"डेमो बंद":"डेमो देखें"}</button><button class="btn sm" data-act="xls" style="background:linear-gradient(120deg,#059669,#0d9488)">⬇ Excel (साफ़ हिंदी)</button><button class="btn g sm" data-act="csv">⬇ CSV</button><button class="btn g sm" data-act="lock">🔒 लॉक</button></div>`;
+ const tabs=`<div class="sub-tabs">${[["an","📊 विश्लेषण & शाखा प्रगति"],["cards","🗂️ PACS स्मार्ट कार्ड"],["ls","📋 जाँच सूची"],["ms","🏦 149 PACS बाकी सूची"],["of","👤 अधिकारी PIN"]].map(([k,l])=>`<button data-tab="${k}" class="${dtab===k?"on":""}">${l}</button>`).join("")}</div>`;
+ let body="";
+ if(dtab==="an")body=analysisDash(R,L);
+ else if(dtab==="cards")body=cardsDash(R,L);
+ else if(dtab==="ls")body=listDash(L);
+ else if(dtab==="ms")body=masterDash(R);
+ else body=officersDash(R);
+ app.innerHTML=head+tabs+body;scrollTo(0,sy);
+}
+
+function analysisDash(R,L){
+ const t=L.length,pct=n=>t?Math.round(n*100/t):0,hCnt={good:0,normal:0,gambhir:0,atigambhir:0};
+ let low=0,full=0;L.forEach(r=>{hCnt[healthOf(r)]++;const e=entryStats(r);if(e.isLow)low++;if(e.isFull)full++});
+ const brProg=BRANCHES.map(b=>{const tot=PACS_MASTER.filter(p=>p.br===b).length,dn=R.filter(r=>r.branch===b).length;return`<div class="mt" style="grid-template-columns:110px 1fr 56px"><span>${esc(b)}</span><div class="tr"><div style="width:${Math.min(100,dn*100/tot)}%;background:var(--pr)"></div></div><b>${dn}/${tot}</b></div>`}).join("");
+ return`<div class="card" style="margin-bottom:14px"><h3>🚦 PACS धारा 60 स्वास्थ्य स्थिति (Good / Normal / गंभीर / अतिगंभीर)</h3><div class="hgrid">${Object.entries(HEALTH_META).map(([k,m])=>`<div class="hcard" style="--hc:${m.c}" data-hjump="${k}"><b style="color:${m.c}">${hCnt[k]} <small>(${pct(hCnt[k])}%)</small></b><span>${m.i} ${m.l}</span></div>`).join("")}</div><div class="row sp" style="font-size:12px"><span>🟢 पूर्ण एंट्री: <b>${full}</b></span><span>🔴 कम एंट्री: <b>${low}</b></span><span>🎯 कुल प्रगति: <b>${R.length} / 149 PACS</b></span></div></div>
+ <div class="card"><h3>🏦 शाखा-वार PACS निरीक्षण प्रगति (14 शाखाएँ / 149 PACS)</h3>${brProg}</div>`;
+}
+function cardsDash(R,L){
+ const cards=L.map(r=>{const hk=healthOf(r),hm=HEALTH_META[hk],es=entryStats(r);return`<div class="pcard ${es.isLow?"is-low":es.isFull?"is-full":"is-warn"}"><div class="row sp" style="align-items:flex-start"><div style="min-width:0;flex:1"><b>${esc(r.samiti)}</b><div class="mu" style="font-size:12px">🏦 ${esc(r.branch)} · 👤 ${esc((r.officer||"").split(",")[0])}</div></div><span class="pill" style="background:${hm.c};font-size:11px">${hm.i} ${hm.l.split(" ")[0]}</span></div><div class="row sp" style="font-size:12px"><span>${es.isLow?"⚠ कम एंट्री":"✓ पूर्ण एंट्री"}</span><b>${es.filled}/${es.total} (${es.pct}%)</b></div><div class="tr" style="height:7px"><div style="width:${es.pct}%;background:${es.isLow?"var(--er)":"var(--ok)"}"></div></div><div class="ckrow">${es.checks.map(([l,ok])=>`<span class="ckp ${ok?"y":"n"}">${l} ${ok?"✓":"✕"}</span>`).join("")}</div><div class="row sp"><button class="btn sm" data-open="${esc(r.ref)}">पूरा विवरण</button></div></div>`}).join("");
+ return`<div class="card" style="margin-bottom:14px"><div class="row" style="gap:6px"><button class="chip ${!F.health?"on":""}" data-hflt="">सभी (${R.length})</button>${Object.entries(HEALTH_META).map(([k,m])=>`<button class="chip ${F.health===k?"on":""}" data-hflt="${k}">${m.i} ${m.l}</button>`).join("")}</div></div><div class="pgrid">${cards||'<div class="card mu">कोई डेटा नहीं</div>'}</div>`;
+}
+function listDash(L){
+ return`<div class="card"><div class="tw"><table><thead><tr><th>संदर्भ</th><th>शाखा</th><th>समिति</th><th>अधिकारी</th><th>ग्रेड</th><th>समय</th></tr></thead><tbody>${L.map(r=>`<tr data-open="${esc(r.ref)}"><td>${esc(r.ref)}</td><td>${esc(r.branch)}</td><td>${esc(r.samiti)}</td><td>${esc((r.officer||"").split(",")[0])}</td><td>${esc(r.final||"—")}</td><td>${fmtT(r.ts)}</td></tr>`).join("")||'<tr><td colspan="6" class="mu">कोई प्रविष्टि नहीं</td></tr>'}</tbody></table></div></div>`;
+}
+function masterDash(R){
+ const sub=new Set(R.map(r=>r.key||skey(r.samiti,r.branch)));
+ const pend=PACS_MASTER.filter(p=>!sub.has(skey(p.n,p.br)));
+ return`<div class="card"><h3>बाकी PACS (${pend.length} / 149)</h3><div class="tw"><table><thead><tr><th>क्र.</th><th>शाखा</th><th>समिति</th><th>ब्लॉक</th><th>खाता क्र.</th></tr></thead><tbody>${pend.map(p=>`<tr><td>${p.sr}</td><td>${esc(p.br)}</td><td>${esc(p.n)}</td><td>${esc(p.b)}</td><td>${esc(p.ac)}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+function officersDash(R){
+ return`<div class="card"><h3>पंजीकृत निरीक्षण अधिकारी एवं यूनिक PIN (${officersList.length})</h3><div class="tw"><table><thead><tr><th>क्र.</th><th>नाम</th><th>मोबाइल</th><th>यूनिक PIN</th><th>जमा जाँच</th></tr></thead><tbody>${officersList.map((o,i)=>`<tr><td>${i+1}</td><td><b>${esc(o.name)}</b></td><td>${esc(o.mobile||"—")}</td><td><code style="background:var(--tint);color:var(--pr);padding:2px 7px;border-radius:6px;font-weight:700">${esc(o.pin||"—")}</code></td><td>${R.filter(r=>(r.officer||"").includes(o.name.split(",")[0])).length}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+
+function closeDrawer(){$("#dr-host").innerHTML=""}
+function openRow(ref){
+ const R=demo?demoRows():rows;let r=R.find(x=>x.ref===ref);if(!r){const q=getQ().find(x=>x.rec&&x.rec.ref===ref);if(q)r=q.rec}if(!r)return;
+ const parts=PARTS.map((p,i)=>`<h3 style="margin:16px 0 4px;color:var(--pr)">भाग ${i+1}: ${p}</h3>`+Q.filter(q=>q.p===i&&q.t!=="ph").map(q=>{let v=r[q.k];if(Array.isArray(v))v=v.join(", ");if(v==null||v==="")return"";return`<div class="qa"><small>${esc(q.l)}</small><div>${esc(v)}</div></div>`}).join("")).join("");
+ $("#dr-host").innerHTML=`<div class="dr-bg" id="drbg"><div class="dr"><div class="row sp"><div><h2 style="font-size:18px">${esc(r.samiti)}</h2><span class="mu">${esc(r.branch)} · ${esc(r.ref)}</span></div><button class="btn g sm" id="drx">बंद करें ✕</button></div>${parts}${isOwner&&!demo?`<div style="margin-top:20px" id="drdel"><button class="btn g sm" id="drd1" style="color:var(--er)">इस प्रविष्टि को हटाएँ</button></div>`:""}</div></div>`;
+ $("#drx").onclick=closeDrawer;$("#drbg").onclick=e=>{if(e.target.id==="drbg")closeDrawer()};
+ const d1=$("#drd1");if(d1)d1.onclick=()=>{$("#drdel").innerHTML=`<div class="warn"><b>⚠ चरण 1/2:</b> हटाना चाहते हैं? <button class="btn sm" id="drd_next">आगे बढ़ें →</button> <button class="btn g sm" id="drd3">रद्द</button></div>`;$("#drd3").onclick=()=>openRow(ref);$("#drd_next").onclick=()=>{$("#drdel").innerHTML=`<div class="warn bad"><b>🛑 चरण 2/2:</b> स्थायी डिलीट!<label class="row" style="margin:8px 0"><input type="checkbox" id="drd_chk"><span>पुष्टि करता हूँ</span></label><button class="btn sm" id="drd2" style="background:var(--er)" disabled>हटाएँ</button></div>`;$("#drd_chk").onchange=e=>{$("#drd2").disabled=!e.target.checked};$("#drd2").onclick=async()=>{await api("delete",{pw,ref:r.ref},30000);closeDrawer();toast("हटा दिया गया");rows=rows.filter(x=>x.ref!==r.ref);renderDash()}}};
+}
+
+function dl(name,data){const mime=name.endsWith(".xls")?"application/vnd.ms-excel;charset=utf-8":name.endsWith(".csv")?"text/csv;charset=utf-8":"text/html;charset=utf-8";const u=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function exportExcel(){
+ const L=filt(demo?demoRows():rows),qs=Q.filter(q=>q.t!=="ph");
+ const hdrs=["क्र.","संदर्भ","जमा समय",...qs.map(q=>q.l),"GPS मैप","फोटो 1","फोटो 2"];
+ const th=hdrs.map(h=>`<th style="background:#312e81;color:#fff;padding:6px 8px;border:1px solid #94a3b8">${esc(h)}</th>`).join("");
+ const trs=L.map((r,i)=>{const ps=Array.isArray(r.photos)?r.photos:[];const cells=[i+1,r.ref,fmtT(r.ts),...qs.map(q=>Array.isArray(r[q.k])?r[q.k].join(", "):r[q.k]??"")].map(v=>`<td style="border:1px solid #cbd5e1;padding:5px 8px">${esc(v)}</td>`).join("");return`<tr>${cells}<td>${r.gps?`<a href="https://www.google.com/maps?q=${encodeURIComponent(r.gps)}">मैप</a>`:"—"}</td><td>${ps[0]?`<a href="https://drive.google.com/file/d/${ps[0]}/view">फोटो 1</a>`:"—"}</td><td>${ps[1]?`<a href="https://drive.google.com/file/d/${ps[1]}/view">फोटो 2</a>`:"—"}</td></tr>`}).join("");
+ dl("dhara60-pacs.xls",`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head><body><table border="1"><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table></body></html>`);
+}
+function csv(){const L=filt(demo?demoRows():rows),qs=Q.filter(q=>q.t!=="ph"),H=["ref","ts",...qs.map(q=>q.k)],T=["संदर्भ","जमा समय",...qs.map(q=>q.l)],c=v=>'"'+String(Array.isArray(v)?v.join("; "):v??"").replace(/"/g,'""')+'"';dl("dhara60-pacs.csv","\uFEFF"+[T.map(c).join(","),...L.map(r=>H.map(k=>c(k==="ts"?fmtT(r.ts):r[k])).join(","))].join("\r\n"))}
+
+app.addEventListener("click",e=>{if(view!=="dash")return;const t=e.target;let x;
+ if(x=t.closest("[data-tab]")){dtab=x.dataset.tab;renderDash();return}
+ if(x=t.closest("[data-hjump]")){F.health=x.dataset.hjump;dtab="cards";renderDash();return}
+ if(x=t.closest("[data-hflt]")){F.health=x.dataset.hflt;renderDash(true);return}
+ if(x=t.closest("[data-open]")){openRow(x.dataset.open);return}
+ if(x=t.closest("[data-act]")){const a=x.dataset.act;if(a==="demo"){demo=!demo;renderDash()}else if(a==="xls")exportExcel();else if(a==="csv")csv();else if(a==="lock"){unlocked=false;demo=false;ss.del("d60_unl");renderDash()}else if(a==="refresh")boot()}
+});
+
+async function api(action,payload,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||25000);try{const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,...payload}),signal:c.signal});const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.error)||"error");return j}finally{clearTimeout(t)}}
+const QK="d60_queue_v1",getQ=()=>ls.get(QK)||[],setQ=q=>ls.set(QK,q);
+async function flushQ(){if(flushing||!API_OK)return 0;flushing=true;let n=0;try{for(const it of getQ()){try{await api("submit",{rec:it.rec,photos:it.photos},45000);setQ(getQ().filter(x=>x.rec.ref!==it.rec.ref));n++}catch(e){break}}}finally{flushing=false}return n}
+async function onNext(){collect();if(!validate())return;if(step<PARTS.length-1){step++;saveDraft();renderForm();scrollTo(0,0);return}await submit()}
+async function submit(){
+ if(!API_OK){toast("सर्वर लिंक (API_URL) सेट नहीं है — पहले Code_Dhara60.gs डिप्लॉय करें",5000);return}
+ busy=true;const b=$("#nx");b.disabled=true;b.textContent="जमा हो रहा है…";
+ const a={...ans};delete a._dupOk;const photos=a.photos||[];delete a.photos;
+ const ref="D60-"+new Date().toISOString().slice(2,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+ const rec={...a,ref,ts:Date.now(),key:skey(a.samiti,a.branch),np:photos.length},item={rec,photos};
+ try{await api("submit",item,45000);rows.push(rec);ls.del(DK);busy=false;done={ref,pending:false};renderForm();scrollTo(0,0)}
+ catch(e){busy=false;b.disabled=false;b.textContent="जमा करें ✓";toast("जमा नहीं हो सका — नेटवर्क जाँचें")}
+}
+async function boot(){
+ if(API_OK){try{const j=await api("list",{pw:pw||"ncd#2026"},30000);if(j&&j.ok)rows=j.rows||[]}catch(e){}}
+ if(view==="form"&&!done&&!draftAsk&&!Object.keys(ans).length)newForm();
+ render();
+}
+(function init(){const d=ls.get(DK);if(d&&d.ans&&Object.keys(d.ans).some(k=>k!=="when"&&k!=="photos"&&d.ans[k]))draftAsk=d;else newForm();boot()})();
+</script></body></html>
